@@ -1,0 +1,3777 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Dragon Enterprise — POS, লেজার ও হিসাব</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --rose-top: #e2788d;
+      --rose-mid: #d8647c;
+      --rose-deep: #c44d66;
+      --rose-dark: #a93750;
+      --rose-pill: #fce6eb;
+      --rose-border: #ebd1d7;
+      --rose-mist: #fff6f8;
+      --bg-page: #f5eff1;
+      --text-main: #231d20;
+      --text-muted: #766a70;
+      --line: #eae0e3;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Hind Siliguri', sans-serif;
+      background: #e7e0e3;
+      color: var(--text-main);
+      min-height: 100vh;
+    }
+
+    .mobile-frame {
+      width: 100%;
+      max-width: 460px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: var(--bg-page);
+      position: relative;
+      box-shadow: 0 0 36px rgba(35, 29, 32, 0.14);
+      padding-bottom: 84px;
+      overflow-x: hidden;
+    }
+
+    .rose-header {
+      background: linear-gradient(180deg, var(--rose-top) 0%, var(--rose-mid) 58%, var(--rose-deep) 100%);
+      color: #ffffff;
+      padding: 13px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 2px 10px rgba(169, 55, 80, 0.22);
+    }
+
+    .summary-section {
+      background: linear-gradient(180deg, #f9e6ea 0%, #f5eff1 100%);
+      padding: 10px 12px 10px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .summary-card {
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid var(--rose-border);
+      border-radius: 12px;
+      padding: 7px 6px;
+      text-align: center;
+    }
+
+    .top-action-btn {
+      background: #ffffff;
+      border: 1px solid #ead2d8;
+      border-radius: 12px;
+      padding: 9px 8px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      color: #231d20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 2px 6px rgba(120, 48, 63, 0.05);
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .top-action-btn:active {
+      transform: scale(0.98);
+      background: var(--rose-mist);
+    }
+
+    .grid-card {
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 16px 10px 14px;
+      box-shadow: 0 4px 16px rgba(35, 29, 32, 0.05);
+    }
+
+    .grid-cell {
+      background: transparent;
+      border: none;
+      border-radius: 12px;
+      padding: 6px 3px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 6px;
+      font-family: inherit;
+      cursor: pointer;
+      position: relative;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+
+    .grid-cell:hover {
+      background: var(--rose-mist);
+    }
+
+    .grid-cell:active {
+      transform: scale(0.96);
+    }
+
+    .cell-badge {
+      position: absolute;
+      top: 1px;
+      right: 5px;
+      background: var(--rose-dark);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      line-height: 1.3;
+    }
+
+    .search-strip {
+      background: #ffffff;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .customer-item {
+      background: #ffffff;
+      border-bottom: 1px solid var(--line);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .customer-item:hover {
+      background: #fffafb;
+    }
+
+    .subview-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--bg-page);
+      z-index: 50;
+      display: none;
+      justify-content: center;
+      overflow-y: auto;
+    }
+
+    .subview-overlay.open {
+      display: flex;
+    }
+
+    .subview-inner {
+      width: 100%;
+      max-width: 460px;
+      min-height: 100vh;
+      background: var(--bg-page);
+      padding-bottom: 36px;
+      box-shadow: 0 0 36px rgba(35, 29, 32, 0.14);
+    }
+
+    .modal-layer {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 18, 21, 0.56);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 70;
+    }
+
+    .modal-layer.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 460px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: 22px 22px 0 0;
+      padding: 16px 16px 24px;
+      box-shadow: 0 -10px 30px rgba(24, 18, 21, 0.22);
+    }
+
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 460px;
+      background: #ffffff;
+      border-top: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px 8px;
+      z-index: 40;
+      box-shadow: 0 -4px 16px rgba(35, 29, 32, 0.07);
+    }
+
+    .bottom-tab {
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #52484d;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 5px 2px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .bottom-tab.active {
+      background: var(--rose-pill);
+      color: var(--rose-dark);
+      font-weight: 700;
+    }
+
+    /* Non-clickable display calendar: Green = Present, Red = Absent */
+    .cal-grid-7 {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .cal-day-tile {
+      height: 40px;
+      border-radius: 11px;
+      border: 1px solid #1b9c5c;
+      background: #23ad68;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(27, 156, 92, 0.2);
+      cursor: default;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .cal-day-tile.absent-red {
+      background: #c93b3b;
+      border-color: #b12c2c;
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(201, 59, 59, 0.28);
+      cursor: default;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .gmail-gate-overlay {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(180deg, #f9e6ea 0%, #f5eff1 100%);
+      z-index: 80;
+      display: none;
+      justify-content: center;
+      overflow-y: auto;
+    }
+
+    .gmail-gate-overlay.open {
+      display: flex;
+    }
+
+    .gmail-gate-inner {
+      width: 100%;
+      max-width: 460px;
+      min-height: 100vh;
+      background: #ffffff;
+      box-shadow: 0 0 36px rgba(35, 29, 32, 0.14);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .toast-popup {
+      position: fixed;
+      bottom: 82px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #231d20;
+      color: #ffffff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 95;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast-popup.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .ledger-cols {
+      display: grid;
+      grid-template-columns: 1.55fr 0.8fr 0.8fr 0.95fr;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .sale-pos-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #ffffff;
+    }
+
+    .sale-pos-table th {
+      background: #f6dcdf;
+      color: #6b4b52;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 9px 6px;
+      border-bottom: 1px solid #ead4d8;
+      text-align: center;
+    }
+
+    .sale-pos-table th:nth-child(2) {
+      text-align: left;
+      padding-left: 8px;
+    }
+
+    .sale-pos-table td {
+      padding: 10px 6px;
+      border-bottom: 1px solid #ece4e6;
+      font-size: 13px;
+      vertical-align: middle;
+    }
+
+    .sale-pos-summary-row {
+      background: #ffffff;
+      border-bottom: 1px solid #ece4e6;
+      padding: 13px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .pill-scroll-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 2px 0 4px;
+      scrollbar-width: none;
+    }
+
+    .pill-scroll-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tx-type-pill {
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      border: 1.4px solid #23965e;
+      color: #187d4a;
+      background: #ffffff;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tx-type-pill.tone-red {
+      border-color: #d45d74;
+      color: #c83747;
+    }
+
+    .tx-type-pill.tone-blue {
+      border-color: #4b8be8;
+      color: #2563eb;
+    }
+
+    .tx-type-pill.active {
+      background: #c82838;
+      border-color: #c82838;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(200, 40, 56, 0.25);
+    }
+
+    .msg-switch {
+      position: relative;
+      width: 42px;
+      height: 24px;
+      border-radius: 999px;
+      background: #e2dce0;
+      border: none;
+      padding: 2px;
+      cursor: pointer;
+      transition: background 0.18s ease;
+    }
+
+    .msg-switch.on {
+      background: #23ad68;
+    }
+
+    .msg-switch-knob {
+      display: block;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+      transition: transform 0.18s ease;
+    }
+
+    .msg-switch.on .msg-switch-knob {
+      transform: translateX(18px);
+    }
+  </style>
+</head>
+<body>
+  <!-- Gmail Sign-In Gate Overlay -->
+  <div class="gmail-gate-overlay" id="gmailGateOverlay" aria-modal="true" role="dialog">
+    <div class="gmail-gate-inner">
+      <div>
+        <div class="rose-header">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h1 class="text-lg font-bold leading-tight">Dragon Enterprise</h1>
+              <div class="text-xs text-white/90">জিমেইল লগইন ও ক্লাউড অটো-সিংক</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-white/20 text-[11px] font-bold">ব্যাকআপ ও রিকভারি</span>
+          </div>
+        </div>
+
+        <div class="p-4 space-y-4">
+          <div class="p-4 rounded-2xl bg-[#fff5f7] border border-[#f0dbe0] text-center">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-white border border-[#e6cfd5] flex items-center justify-center shadow-sm mb-2.5">
+              <svg width="28" height="28" viewBox="0 0 48 48">
+                <path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/>
+                <path fill="#FF3D00" d="m6.306 14.691 6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/>
+                <path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238A11.91 11.91 0 0 1 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/>
+                <path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303a12.04 12.04 0 0 1-4.087 5.571l.003-.002 6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/>
+              </svg>
+            </div>
+            <div class="text-base font-bold text-[#231d20]">আপনার জিমেইল দিয়ে সাইন ইন করুন</div>
+            <p class="text-xs text-[#766a70] mt-1 leading-relaxed">
+              একই জিমেইল দিয়ে লগইন করলে কাস্টমার, সাপ্লায়ার, পণ্য, বিক্রয়, অর্ডার, ডেলিভারি সফল, বাকি আদায়, মাসিক অর্ডার ও স্টাফ হাজিরা/অ্যাডভান্সের সব ডাটা অটোমেটিক সিংক ও রিস্টোর হবে।
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onclick="signInWithGmailPopup()"
+            class="w-full py-3 px-4 rounded-xl bg-[#d8647c] hover:bg-[#c44d66] text-white font-bold text-sm flex items-center justify-center gap-2.5 shadow-sm cursor-pointer transition"
+          >
+            <span>✉️</span>
+            <span>Google / Gmail দিয়ে সাইন ইন করুন</span>
+          </button>
+
+          <form onsubmit="submitDirectGmailSignIn(event)" class="p-3.5 rounded-2xl border border-[#eae0e3] bg-[#fafafa] space-y-2.5">
+            <div class="text-xs font-bold text-[#231d20]">অথবা সরাসরি জিমেইল অ্যাড্রেস দিয়ে লগইন করুন</div>
+            <div>
+              <label class="block text-[11.5px] font-semibold text-[#766a70] mb-1">জিমেইল অ্যাড্রেস *</label>
+              <input
+                type="email"
+                id="gmailEmailInput"
+                required
+                placeholder="yourname@gmail.com"
+                class="w-full px-3 py-2 rounded-xl border border-[#e2d5d9] bg-white text-sm outline-none focus:border-[#d8647c]"
+              />
+            </div>
+            <div>
+              <label class="block text-[11.5px] font-semibold text-[#766a70] mb-1">অ্যাকাউন্ট / দোকানের নাম (ঐচ্ছিক)</label>
+              <input
+                type="text"
+                id="gmailDisplayInput"
+                placeholder="যেমন: Dragon Enterprise"
+                class="w-full px-3 py-2 rounded-xl border border-[#e2d5d9] bg-white text-sm outline-none focus:border-[#d8647c]"
+              />
+            </div>
+            <button
+              type="submit"
+              class="w-full py-2.5 rounded-xl bg-[#fce6eb] hover:bg-[#f7d4dc] text-[#a93750] font-bold text-xs cursor-pointer transition"
+            >
+              জিমেইল দিয়ে প্রবেশ ও ডাটা রিস্টোর করুন
+            </button>
+          </form>
+
+          <button
+            type="button"
+            onclick="openFirebaseConfigModal()"
+            class="w-full py-2.5 rounded-xl border border-[#e2d5d9] bg-white text-[#766a70] font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer"
+          >
+            <span>⚙️</span>
+            <span>Firebase Cloud Sync সেটআপ করুন (ঐচ্ছিক)</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="px-4 py-3 border-t border-[#eae0e3] bg-[#fffafb] text-[11px] text-[#766a70] text-center">
+        ফোন হারিয়ে গেলে বা নতুন করে ইন্সটল করলে একই জিমেইল দিয়ে লগইন করলেই পুরোনো হিসাব ফিরে আসবে।
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Mobile Frame -->
+  <div class="mobile-frame">
+    <header class="rose-header">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button
+            type="button"
+            onclick="openMenuModal()"
+            aria-label="মেনু"
+            class="w-9 h-9 rounded-lg flex items-center justify-center text-white hover:bg-white/15 active:scale-95 transition cursor-pointer shrink-0"
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </button>
+          <h1 class="text-lg font-bold leading-tight truncate">Dragon Enterprise</h1>
+        </div>
+
+        <div class="flex items-center gap-1 shrink-0">
+          <button
+            type="button"
+            onclick="openGmailAccountModal()"
+            title="জিমেইল অ্যাকাউন্ট ও ক্লাউড সিংক"
+            id="headerGmailBtn"
+            class="px-2 py-1 rounded-full bg-white/15 hover:bg-white/25 text-white text-[11px] font-bold flex items-center gap-1 max-w-[125px] truncate cursor-pointer transition"
+          >
+            <span>✉️</span>
+            <span id="headerGmailLabel" class="truncate">জিমেইল</span>
+          </button>
+          <button
+            type="button"
+            onclick="refreshDashboard()"
+            title="সিঙ্ক ও রিফ্রেশ"
+            class="w-9 h-9 rounded-full flex items-center justify-center text-white hover:bg-white/15 active:scale-95 transition cursor-pointer"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 0 0-15.5-6.36L3 8" />
+              <path d="M3 3v5h5" />
+              <path d="M3 12a9 9 0 0 0 15.5 6.36L21 16" />
+              <path d="M16 16h5v5" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            onclick="openNotificationsModal()"
+            title="নোটিফিকেশন"
+            class="w-9 h-9 rounded-full flex items-center justify-center text-white hover:bg-white/15 active:scale-95 transition relative cursor-pointer"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+              <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+            </svg>
+            <span class="w-2 h-2 rounded-full bg-amber-300 absolute top-2 right-2"></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <section class="summary-section">
+      <div class="text-xs font-bold text-[#231d20] mb-1.5 px-0.5">সার্বিক বিবরণ</div>
+
+      <div class="grid grid-cols-4 gap-2 mb-2">
+        <div class="summary-card">
+          <div class="text-[11px] font-semibold text-[#6f6369]">কাস্টমার</div>
+          <div class="text-sm font-bold text-[#158055] mt-0.5" id="sumCustCount">৩৪</div>
+        </div>
+        <div class="summary-card">
+          <div class="text-[11px] font-semibold text-[#6f6369]">বাকি বিক্রি</div>
+          <div class="text-sm font-bold text-[#c83747] mt-0.5" id="sumCreditSale">-৳৩,০০০</div>
+        </div>
+        <div class="summary-card">
+          <div class="text-[11px] font-semibold text-[#6f6369]">নগদ বিক্রি</div>
+          <div class="text-sm font-bold text-[#2563eb] mt-0.5" id="sumCashSale">৳৩,০০০</div>
+        </div>
+        <div class="summary-card">
+          <div class="text-[11px] font-semibold text-[#6f6369]">কালেকশন</div>
+          <div class="text-sm font-bold text-[#158055] mt-0.5" id="sumCollection">০</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <div class="summary-card">
+          <div class="text-[11.5px] font-semibold text-[#6f6369]">মোট দেবো</div>
+          <div class="text-base font-bold text-[#158055] mt-0.5" id="sumTotalDebo">০</div>
+        </div>
+        <div class="summary-card">
+          <div class="text-[11.5px] font-semibold text-[#6f6369]">মোট পাবো</div>
+          <div class="text-base font-bold text-[#c83747] mt-0.5" id="sumTotalPabo">৳১,৩১,১৩৫</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 mt-2.5">
+        <button type="button" class="top-action-btn" onclick="openSubView('newSale')">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#c44d66" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 7h16l-1.5 11h-13L4 7z" />
+            <path d="M9 7V5a3 3 0 0 1 6 0v2" />
+            <circle cx="12" cy="13" r="1.5" />
+          </svg>
+          <span>বিক্রি</span>
+        </button>
+        <button type="button" class="top-action-btn" onclick="openSubView('purchase')">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#c44d66" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="9" cy="20" r="1.5" />
+            <circle cx="17" cy="20" r="1.5" />
+            <path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 2-1.5L21 7H6" />
+          </svg>
+          <span>ক্রয়</span>
+        </button>
+        <button type="button" class="top-action-btn" onclick="openQuickEntryModal()">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#c44d66" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="3" width="16" height="18" rx="2.5" />
+            <line x1="8" y1="8" x2="16" y2="8" />
+            <line x1="8" y1="12" x2="10" y2="12" />
+            <line x1="12" y1="12" x2="16" y2="12" />
+            <line x1="8" y1="16" x2="10" y2="16" />
+            <line x1="12" y1="16" x2="16" y2="16" />
+          </svg>
+          <span>দ্রুত এন্ট্রি</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="px-3 pt-2.5">
+      <div class="grid-card">
+        <div class="grid grid-cols-4 gap-x-2 gap-y-3" id="iconGrid"></div>
+      </div>
+    </section>
+
+    <section class="mt-3">
+      <div class="search-strip">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#85787e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="7" />
+          <line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
+        <input
+          type="search"
+          id="searchInput"
+          oninput="renderCustomerRows()"
+          placeholder="খুঁজুন"
+          class="w-full bg-transparent border-none outline-none text-sm font-medium text-[#231d20]"
+        />
+      </div>
+      <div id="customerRowsContainer"></div>
+    </section>
+
+    <nav class="bottom-bar" aria-label="নিচের নেভিগেশন">
+      <button type="button" class="bottom-tab" id="tab-hisabpe" onclick="handleBottomTab('hisabpe')">
+        <span id="tab-icon-hisabpe"></span>
+        <span>হিসাব পে</span>
+      </button>
+      <button type="button" class="bottom-tab" id="tab-notes" onclick="handleBottomTab('notes')">
+        <span id="tab-icon-notes"></span>
+        <span>নোট</span>
+      </button>
+      <button type="button" class="bottom-tab active" id="tab-home" onclick="handleBottomTab('home')">
+        <span id="tab-icon-home"></span>
+        <span>হোম</span>
+      </button>
+      <button type="button" class="bottom-tab" id="tab-cashbox" onclick="handleBottomTab('cashbox')">
+        <span id="tab-icon-cashbox"></span>
+        <span>ক্যাশবক্স</span>
+      </button>
+      <button type="button" class="bottom-tab" id="tab-newparty" onclick="handleBottomTab('newparty')">
+        <span id="tab-icon-newparty"></span>
+        <span>নতুন পার্টি</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Dedicated Full-Screen Sub-view Overlay -->
+  <div class="subview-overlay" id="subviewOverlay">
+    <div class="subview-inner">
+      <header class="rose-header" id="subviewMainHeader">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              onclick="closeSubView()"
+              aria-label="ফিরে যান"
+              class="w-9 h-9 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-white text-lg font-bold shrink-0 cursor-pointer"
+            >
+              ←
+            </button>
+            <h2 class="text-base font-bold truncate" id="subviewTitle">মডিউল</h2>
+          </div>
+          <div id="subviewHeaderAction"></div>
+        </div>
+      </header>
+      <div class="p-3" id="subviewBody"></div>
+    </div>
+  </div>
+
+  <!-- Bottom Sheet Modal -->
+  <div class="modal-layer" id="modalLayer" onclick="handleModalBackdrop(event)">
+    <div class="modal-sheet" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between pb-2.5 mb-3 border-b border-[#eae0e3]">
+        <h3 class="text-base font-bold text-[#231d20]" id="modalHeading">মডাল</h3>
+        <button
+          type="button"
+          onclick="closeModalSheet()"
+          class="w-8 h-8 rounded-full bg-[#f5eff1] text-[#231d20] font-bold flex items-center justify-center hover:bg-[#fce6eb] cursor-pointer"
+        >
+          ✕
+        </button>
+      </div>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <div class="toast-popup" id="toastPopup"></div>
+
+  <script>
+    const DB_PREFIX = 'dragon_enterprise_exact_v1';
+    const AUTH_SESSION_KEY = 'dragon_enterprise_gmail_session_v1';
+    const CLOUD_MIRROR_PREFIX = 'dragon_enterprise_cloud_vault_v1::';
+    const FIREBASE_CFG_KEY = 'dragon_enterprise_firebase_cfg_v1';
+
+    let gmailSession = loadGmailSession();
+    let DB_KEY = getUserDbKey(gmailSession);
+    let currentSubView = null;
+    let activeSubContext = null;
+
+    function loadFirebaseConfig() {
+      try {
+        const raw = localStorage.getItem(FIREBASE_CFG_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveFirebaseConfig(cfgObj) {
+      try {
+        if (cfgObj && cfgObj.databaseURL) {
+          localStorage.setItem(FIREBASE_CFG_KEY, JSON.stringify(cfgObj));
+        } else {
+          localStorage.removeItem(FIREBASE_CFG_KEY);
+        }
+      } catch (e) {}
+    }
+
+    async function pushToFirebaseRest(email, payload) {
+      const cfg = loadFirebaseConfig();
+      if (!cfg || !cfg.databaseURL || !email) return false;
+      const baseUrl = String(cfg.databaseURL).replace(/\/+$/, '');
+      const safeUser = encodeURIComponent(email.toLowerCase()).replace(/\./g, '_dot_');
+      const authParam = cfg.apiKey ? `?auth=${encodeURIComponent(cfg.apiKey)}` : '';
+      try {
+        const res = await fetch(`${baseUrl}/dragon_enterprise_users/${safeUser}.json${authParam}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        return res.ok;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function pullFromFirebaseRest(email) {
+      const cfg = loadFirebaseConfig();
+      if (!cfg || !cfg.databaseURL || !email) return null;
+      const baseUrl = String(cfg.databaseURL).replace(/\/+$/, '');
+      const safeUser = encodeURIComponent(email.toLowerCase()).replace(/\./g, '_dot_');
+      const authParam = cfg.apiKey ? `?auth=${encodeURIComponent(cfg.apiKey)}` : '';
+      try {
+        const res = await fetch(`${baseUrl}/dragon_enterprise_users/${safeUser}.json${authParam}`);
+        if (!res.ok) return null;
+        return await res.json();
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function loadGmailSession() {
+      try {
+        const raw = localStorage.getItem(AUTH_SESSION_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.email) return parsed;
+      } catch (e) {}
+      return null;
+    }
+
+    function normalizeGmailAccount(email, displayName = '') {
+      const cleanEmail = String(email || '').trim().toLowerCase();
+      const localPart = cleanEmail.split('@')[0] || 'user';
+      const cleanName = String(displayName || '').trim() || localPart;
+      const safeKey = encodeURIComponent(cleanEmail);
+      return {
+        email: cleanEmail,
+        name: cleanName,
+        uid: 'gmail_' + safeKey,
+        lastSignIn: new Date().toISOString()
+      };
+    }
+
+    function getUserDbKey(session) {
+      if (!session || !session.email) return `${DB_PREFIX}_guest`;
+      return `${DB_PREFIX}::${encodeURIComponent(session.email.toLowerCase())}`;
+    }
+
+    function getCloudVaultKey(email) {
+      return `${CLOUD_MIRROR_PREFIX}${encodeURIComponent(String(email || '').toLowerCase())}`;
+    }
+
+    function readCloudVault(email) {
+      if (!email) return null;
+      try {
+        const raw = localStorage.getItem(getCloudVaultKey(email));
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function writeCloudVault(email, stateObj) {
+      if (!email || !stateObj) return;
+      try {
+        const payload = {
+          email: email.toLowerCase(),
+          updatedAt: Date.now(),
+          state: stateObj
+        };
+        localStorage.setItem(getCloudVaultKey(email), JSON.stringify(payload));
+        pushToFirebaseRest(email, payload);
+      } catch (e) {}
+    }
+
+    function updateGmailHeaderBadge() {
+      const lbl = document.getElementById('headerGmailLabel');
+      const btn = document.getElementById('headerGmailBtn');
+      if (!lbl || !btn) return;
+      if (gmailSession && gmailSession.email) {
+        lbl.textContent = gmailSession.email;
+        btn.title = `সাইন ইন: ${gmailSession.email} (সিংক সক্রিয়)`;
+      } else {
+        lbl.textContent = 'লগইন';
+        btn.title = 'জিমেইল দিয়ে সাইন ইন করুন';
+      }
+    }
+
+    function syncGmailGateVisibility() {
+      const gate = document.getElementById('gmailGateOverlay');
+      if (!gate) return;
+      if (gmailSession && gmailSession.email) {
+        gate.classList.remove('open');
+      } else {
+        gate.classList.add('open');
+      }
+      updateGmailHeaderBadge();
+    }
+
+    async function completeGmailSignIn(email, displayName = '') {
+      const cleanEmail = String(email || '').trim().toLowerCase();
+      if (!cleanEmail || !cleanEmail.includes('@')) {
+        toast('সঠিক জিমেইল অ্যাড্রেস দিন');
+        return;
+      }
+
+      gmailSession = normalizeGmailAccount(cleanEmail, displayName);
+      localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(gmailSession));
+      DB_KEY = getUserDbKey(gmailSession);
+
+      const remoteVault = await pullFromFirebaseRest(cleanEmail);
+      const localVault = readCloudVault(cleanEmail);
+      const bestVault = (remoteVault && remoteVault.state && Number(remoteVault.updatedAt || 0) >= Number(localVault?.updatedAt || 0))
+        ? remoteVault
+        : localVault;
+
+      const localRaw = localStorage.getItem(DB_KEY);
+      let restoredFromCloud = false;
+
+      if (bestVault && bestVault.state) {
+        localStorage.setItem(DB_KEY, JSON.stringify(bestVault.state));
+        restoredFromCloud = true;
+      } else if (localRaw) {
+        try {
+          const parsedLocal = JSON.parse(localRaw);
+          writeCloudVault(cleanEmail, parsedLocal);
+        } catch (e) {}
+      }
+
+      appState = loadAppState();
+      selectedStaffId = appState.staffList[0]?.id || '';
+      selectedCalMonth = monthKeyNow();
+      selectedAbsentDate = dateStrFromOffset(0);
+
+      writeCloudVault(cleanEmail, appState);
+      persistState();
+      syncGmailGateVisibility();
+      closeModalSheet();
+
+      if (restoredFromCloud) {
+        toast(`${cleanEmail} অ্যাকাউন্টের আগের সব ডাটা রিস্টোর ও সিংক হয়েছে`);
+      } else {
+        toast(`${cleanEmail} দিয়ে সাইন ইন সম্পন্ন হয়েছে`);
+      }
+    }
+
+    function submitDirectGmailSignIn(e) {
+      e.preventDefault();
+      const email = document.getElementById('gmailEmailInput')?.value || '';
+      const name = document.getElementById('gmailDisplayInput')?.value || '';
+      completeGmailSignIn(email, name);
+    }
+
+    function signInWithGmailPopup() {
+      const knownVaultEmails = [];
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith(CLOUD_MIRROR_PREFIX)) {
+            const em = decodeURIComponent(k.slice(CLOUD_MIRROR_PREFIX.length));
+            if (em && !knownVaultEmails.includes(em)) knownVaultEmails.push(em);
+          }
+        }
+      } catch (e) {}
+
+      const quickButtons = knownVaultEmails.map(em => `
+        <button
+          type="button"
+          onclick="completeGmailSignIn('${esc(em)}')"
+          class="w-full p-2.5 rounded-xl border border-[#eae0e3] bg-[#fff5f7] hover:bg-[#fce6eb] flex items-center justify-between gap-2 text-left cursor-pointer"
+        >
+          <span class="text-xs font-bold text-[#231d20] truncate">✉️ ${esc(em)}</span>
+          <span class="text-[11px] font-bold text-[#158055] shrink-0">ব্যাকআপ আছে • লগইন</span>
+        </button>
+      `).join('');
+
+      openModalSheet('Google / Gmail অ্যাকাউন্ট নির্বাচন', `
+        <div class="space-y-3">
+          ${quickButtons ? `
+            <div>
+              <div class="text-xs font-bold text-[#766a70] mb-1.5">সংরক্ষিত জিমেইল ব্যাকআপ থেকে লগইন:</div>
+              <div class="space-y-1.5">${quickButtons}</div>
+            </div>
+          ` : ''}
+          <form onsubmit="event.preventDefault(); completeGmailSignIn(document.getElementById('popGmailIn').value, document.getElementById('popGmailNameIn').value);" class="space-y-2.5">
+            <div>
+              <label class="block text-xs font-bold text-[#766a70] mb-1">জিমেইল অ্যাড্রেস *</label>
+              <input type="email" id="popGmailIn" required placeholder="dragon.enterprise@gmail.com" class="w-full px-3 py-2 rounded-xl border border-[#e2d5d9] text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-[#766a70] mb-1">নাম (ঐচ্ছিক)</label>
+              <input type="text" id="popGmailNameIn" placeholder="Dragon Enterprise" class="w-full px-3 py-2 rounded-xl border border-[#e2d5d9] text-sm" />
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-[#d8647c] text-white font-bold text-sm cursor-pointer">সাইন ইন ও অটো-সিংক চালু করুন</button>
+          </form>
+        </div>
+      `);
+    }
+
+    function signOutGmailAccount() {
+      if (gmailSession && gmailSession.email && appState) {
+        writeCloudVault(gmailSession.email, appState);
+      }
+      gmailSession = null;
+      localStorage.removeItem(AUTH_SESSION_KEY);
+      DB_KEY = getUserDbKey(null);
+      closeModalSheet();
+      closeSubView();
+      syncGmailGateVisibility();
+      toast('জিমেইল অ্যাকাউন্ট থেকে সাইন আউট হয়েছে');
+    }
+
+    function openFirebaseConfigModal() {
+      const cfg = loadFirebaseConfig() || { databaseURL: '', apiKey: '', projectId: '' };
+      openModalSheet('Firebase Realtime Database সিংক সেটআপ', `
+        <form onsubmit="submitFirebaseConfigForm(event)" class="space-y-3 text-xs">
+          <div class="p-3 rounded-xl bg-[#fff5f7] border border-[#f0dbe0] text-[#5f565b] leading-relaxed">
+            আপনার Firebase Realtime Database URL যুক্ত করলে যেকোনো নতুন ফোনে একই জিমেইল দিয়ে লগইন করলেই অনলাইন থেকে সব ডাটা অটোমেটিক রিস্টোর হবে।
+          </div>
+          <div>
+            <label class="block font-bold text-[#766a70] mb-1">Firebase Database URL *</label>
+            <input type="url" id="fbDbUrlIn" required value="${esc(cfg.databaseURL || '')}" placeholder="https://your-project-default-rtdb.firebaseio.com" class="w-full px-3 py-2 rounded-xl border border-[#e2d5d9] text-sm" />
+          </div>
+          <div>
+            <label class="block font-bold text-[#766a70] mb-1">Web API Key / Secret (ঐচ্ছিক)</label>
+            <input type="text" id="fbApiKeyIn" value="${esc(cfg.apiKey || '')}" placeholder="AIzaSy..." class="w-full px-3 py-2 rounded-xl border border-[#e2d5d9] text-sm" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="saveFirebaseConfig(null);closeModalSheet();toast('Firebase কনফিগ মুছে ফেলা হয়েছে')" class="py-2.5 rounded-xl bg-[#f1ecee] text-[#231d20] font-bold cursor-pointer">রিসেট</button>
+            <button type="submit" class="py-2.5 rounded-xl bg-[#d8647c] text-white font-bold cursor-pointer">সেভ ও সিংক করুন</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function submitFirebaseConfigForm(e) {
+      e.preventDefault();
+      const databaseURL = document.getElementById('fbDbUrlIn').value.trim();
+      const apiKey = document.getElementById('fbApiKeyIn').value.trim();
+      saveFirebaseConfig({ databaseURL, apiKey });
+      closeModalSheet();
+      if (gmailSession && gmailSession.email) {
+        refreshDashboard();
+      } else {
+        toast('Firebase কনফিগ সংরক্ষিত হয়েছে');
+      }
+    }
+
+    function openGmailAccountModal() {
+      const email = gmailSession?.email || '';
+      const vault = email ? readCloudVault(email) : null;
+      const fbCfg = loadFirebaseConfig();
+      const lastSyncText = vault?.updatedAt ? fmtDateTimeBn(vault.updatedAt) : 'এখনো সিংক হয়নি';
+
+      openModalSheet('জিমেইল অ্যাকাউন্ট ও অটো-সিংক', `
+        <div class="space-y-3 text-xs">
+          <div class="p-3 rounded-xl bg-[#fff5f7] border border-[#f0dbe0]">
+            <div class="text-[#766a70]">সাইন ইন করা জিমেইল:</div>
+            <div class="font-bold text-sm text-[#231d20] mt-0.5">${esc(email || 'লগইন করা নেই')}</div>
+            <div class="text-[11px] text-[#158055] font-semibold mt-1">☁️ সর্বশেষ সিংক: ${esc(lastSyncText)}</div>
+            <div class="text-[11px] text-[#766a70] mt-0.5">🔥 ক্লাউড মোড: <strong>${fbCfg && fbCfg.databaseURL ? 'Firebase Connected' : 'Local Cloud Vault (অফলাইন রেডি)'}</strong></div>
+          </div>
+
+          <button
+            type="button"
+            onclick="refreshDashboard()"
+            class="w-full py-2.5 rounded-xl bg-[#e6f7ef] text-[#158055] font-bold text-xs cursor-pointer"
+          >
+            🔄 এখনই সিংক ও ব্যাকআপ আপডেট করুন
+          </button>
+
+          <button
+            type="button"
+            onclick="openFirebaseConfigModal()"
+            class="w-full py-2.5 rounded-xl bg-[#fff5f7] border border-[#ead2d8] text-[#231d20] font-bold text-xs cursor-pointer"
+          >
+            ⚙️ Firebase ক্লাউড সেটিংস
+          </button>
+
+          <button
+            type="button"
+            onclick="signOutGmailAccount()"
+            class="w-full py-2.5 rounded-xl bg-[#fce6eb] text-[#c83747] font-bold text-xs cursor-pointer"
+          >
+            🚪 সাইন আউট করুন
+          </button>
+        </div>
+      `);
+    }
+
+    function nowInputVal() {
+      const d = new Date();
+      const p = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+    }
+
+    function dateStrFromOffset(days = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      const p = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+    }
+
+    function monthKeyNow() {
+      const d = new Date();
+      const p = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${p(d.getMonth() + 1)}`;
+    }
+
+    function toBn(v) {
+      return String(v ?? 0).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+    }
+
+    function fmtTk(v) {
+      const n = Number(v || 0);
+      const sign = n < 0 ? '-' : '';
+      return `${sign}৳${toBn(Math.abs(Math.round(n)).toLocaleString('en-US'))}`;
+    }
+
+    function fmtDateTimeBn(str) {
+      const d = str ? new Date(str) : new Date();
+      if (Number.isNaN(d.getTime())) return str || '';
+      const months = ['জানু', 'ফেব্রু', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টে', 'অক্টো', 'নভে', 'ডিসে'];
+      const day = toBn(d.getDate());
+      const mon = months[d.getMonth()];
+      const yr = toBn(String(d.getFullYear()).slice(-2));
+      let hr = d.getHours();
+      const min = String(d.getMinutes()).padStart(2, '0');
+      const ap = hr >= 12 ? 'PM' : 'AM';
+      hr = hr % 12 || 12;
+      return `${day} ${mon} ${yr} • ${toBn(hr)}:${toBn(min)} ${ap}`;
+    }
+
+    function esc(s) {
+      return String(s ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function createInitialState() {
+      const mkStamp = (mOff = 0, dayNum = 14) => {
+        const d = new Date();
+        d.setMonth(d.getMonth() + mOff);
+        const p = n => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(dayNum)}T10:15`;
+      };
+
+      const curMonth = monthKeyNow();
+
+      return {
+        custOffset: 31,
+        creditOffset: -3716,
+        paboOffset: 114050,
+        customers: [
+          {
+            id: 'c1',
+            name: 'ভাই ভাই সেনেটারী ও হার্ড...',
+            phone: '01715704622',
+            address: 'সোনাডাংগা, খুলনা',
+            tag: 'গ্রাহ:',
+            lastTime: '২৭ নভে ২৬ • ১ ঘণ্টা আগে',
+            lastSale: 'বিক্রয় ৳৩০০০',
+            balance: 175,
+            ledger: [
+              { id: 'l1', date: mkStamp(0, 27), type: 'বিক্রয়', note: 'মেমো নং ১০৪', give: 3175, take: 3000, balance: 175, imageData: '' }
+            ]
+          },
+          {
+            id: 'c2',
+            name: 'বাঘারপাড়া বেডিং হাউজ',
+            phone: '01916127437',
+            address: 'বাঘারপাড়া বাজার, যশোর',
+            tag: 'গ্রাহ:',
+            lastTime: '২৭ নভে ২৬ • ২ ঘণ্টা আগে',
+            lastSale: 'বিক্রয় ৳৭১৬',
+            balance: 14040,
+            ledger: [
+              { id: 'l2', date: mkStamp(0, 14), type: 'বিক্রয়', note: 'মেমো নং ২৯১৯', give: 20540, take: 5000, balance: 15540, imageData: '' },
+              { id: 'l3', date: mkStamp(0, 20), type: 'বাকি আদায়', note: 'নগদ জমা', give: 0, take: 1500, balance: 14040, imageData: '' }
+            ]
+          },
+          {
+            id: 'c3',
+            name: 'বি এম গ্লোবাল বেডিং',
+            phone: '01814493535',
+            address: 'শিববাড়ী মোড়, খুলনা',
+            tag: 'গ্রাহ:',
+            lastTime: '২৬ নভে ২৬ • গতকাল',
+            lastSale: 'বিক্রয় ৳২৬০০',
+            balance: 2875,
+            ledger: [
+              { id: 'l4', date: mkStamp(0, 26), type: 'জের', note: 'প্রারম্ভিক জের', give: 2875, take: 0, balance: 2875, imageData: '' }
+            ]
+          }
+        ],
+        suppliers: [
+          {
+            id: 's1',
+            kind: 'কোম্পানি',
+            name: 'খুলনা ফাইবার সাপ্লাই',
+            phone: '01711223344',
+            tab: 'জের',
+            date: nowInputVal(),
+            direction: 'দেবো',
+            amount: 0,
+            note: 'ফাইবার সরবরাহ',
+            address: 'রূপসা ঘাট, খুলনা'
+          }
+        ],
+        products: [
+          {
+            id: 'p1',
+            name: 'ফাইবারের বালিশ',
+            category: 'বেডিং',
+            brand: 'ড্রাগন হোম',
+            unit: 'পিস',
+            stock: 48,
+            buyPrice: 260,
+            sellPrice: 350,
+            description: '১০০% ভার্জিন মাইক্রোফাইবার ভরাট, সফট ও ওয়াশেবল ফ্যাব্রিক, সাইজ ১৮×২৮ ইঞ্চি।'
+          },
+          {
+            id: 'p2',
+            name: 'কুল কোলবালিশ',
+            category: 'বেডিং',
+            brand: 'টাইগার পিলো',
+            unit: 'পিস',
+            stock: 30,
+            buyPrice: 420,
+            sellPrice: 550,
+            description: 'হাই-ডেনসিটি ফাইবার কোলবালিশ, আরামদায়ক সাপোর্ট ও টেকসই স্টিচিং।'
+          },
+          {
+            id: 'p3',
+            name: 'কুশন ১৪×১৪',
+            category: 'হোম টেক্সটাইল',
+            brand: 'টাইগার বেডিং হাউজ',
+            unit: 'পিস',
+            stock: 65,
+            buyPrice: 240,
+            sellPrice: 358,
+            description: '২৯০-৩০০ গ্রাম হাই-বাউন্স ফাইবার কুশন, সোফা ও বেডরুমের জন্য মানানসই।'
+          }
+        ],
+        sales: [
+          {
+            id: 'sl1',
+            date: nowInputVal(),
+            customerId: 'c1',
+            customerName: 'ভাই ভাই সেনেটারী ও হার্ড...',
+            type: 'নগদ বিক্রি',
+            items: [{ productId: 'p1', name: 'ফাইবারের বালিশ', price: 350, qty: 8, total: 2800 }],
+            subtotal: 2800,
+            discount: 0,
+            paid: 3000,
+            due: 0
+          },
+          {
+            id: 'sl2',
+            date: nowInputVal(),
+            customerId: 'c2',
+            customerName: 'বাঘারপাড়া বেডিং হাউজ',
+            type: 'বাকি বিক্রি',
+            items: [{ productId: 'p3', name: 'কুশন ১৪×১৪', price: 358, qty: 2, total: 716 }],
+            subtotal: 716,
+            discount: 0,
+            paid: 0,
+            due: 716
+          }
+        ],
+        orders: [
+          {
+            id: 'o1',
+            customerName: 'মো. জাহিদুল ইসলাম',
+            phone: '01712345678',
+            address: 'শিববাড়ী মোড়, খুলনা',
+            deliveryDate: dateStrFromOffset(2),
+            items: [{ productId: 'p1', name: 'ফাইবারের বালিশ', qty: 10, price: 350, total: 3500 }],
+            totalAmount: 3500,
+            status: 'pending',
+            createdAt: nowInputVal(),
+            deliveredAt: null
+          },
+          {
+            id: 'o2',
+            customerName: 'বাঘারপাড়া বেডিং হাউজ',
+            phone: '01916127437',
+            address: 'বাঘারপাড়া বাজার, যশোর',
+            deliveryDate: dateStrFromOffset(0),
+            items: [
+              { productId: 'p1', name: 'ফাইবারের বালিশ', qty: 12, price: 350, total: 4200 },
+              { productId: 'p3', name: 'কুশন ১৪×১৪', qty: 6, price: 358, total: 2148 }
+            ],
+            totalAmount: 6348,
+            status: 'delivered',
+            createdAt: mkStamp(0, 10),
+            deliveredAt: mkStamp(0, 10)
+          }
+        ],
+        collections: [],
+        notes: [
+          { id: 'n1', text: 'ডাকবাংলা ও শিববাড়ী ডেলিভারি ট্রিপ যাচাই করুন', date: nowInputVal() }
+        ],
+        staffList: [
+          { id: 'st1', name: 'মো. রাকিবুল ইসলাম', role: 'সেলস ও ডেলিভারি', phone: '01711001122', monthlySalary: 14000 },
+          { id: 'st2', name: 'মো. সোহেল রানা', role: 'স্টোর কিপার', phone: '01819002233', monthlySalary: 12000 }
+        ],
+        absentRecords: [
+          { id: 'abs1', staffId: 'st1', staffName: 'মো. রাকিবুল ইসলাম', date: `${curMonth}-04`, reason: 'অনুপস্থিত' },
+          { id: 'abs2', staffId: 'st1', staffName: 'মো. রাকিবুল ইসলাম', date: `${curMonth}-19`, reason: 'অনুপস্থিত' },
+          { id: 'abs3', staffId: 'st2', staffName: 'মো. সোহেল রানা', date: `${curMonth}-11`, reason: 'অনুপস্থিত' }
+        ],
+        salaryAdvances: [
+          { id: 'adv1', staffId: 'st1', staffName: 'মো. রাকিবুল ইসলাম', amount: 2500, date: nowInputVal(), note: 'বেতন অ্যাডভান্স' },
+          { id: 'adv2', staffId: 'st2', staffName: 'মো. সোহেল রানা', amount: 1500, date: nowInputVal(), note: 'অগ্রিম উত্তোলন' }
+        ],
+        saleDraft: { date: nowInputVal(), customerId: '', items: [], discount: 0, paid: 0 },
+        orderDraft: [{ productId: 'p1', qty: 1 }]
+      };
+    }
+
+    function loadAppState() {
+      const seed = createInitialState();
+      try {
+        const raw = localStorage.getItem(DB_KEY);
+        if (!raw) return seed;
+        const parsed = JSON.parse(raw);
+        return {
+          ...seed,
+          ...parsed,
+          saleDraft: { ...seed.saleDraft, ...(parsed.saleDraft || {}) },
+          orderDraft: Array.isArray(parsed.orderDraft) && parsed.orderDraft.length ? parsed.orderDraft : seed.orderDraft,
+          staffList: Array.isArray(parsed.staffList) && parsed.staffList.length ? parsed.staffList : seed.staffList,
+          absentRecords: Array.isArray(parsed.absentRecords) ? parsed.absentRecords : seed.absentRecords,
+          salaryAdvances: Array.isArray(parsed.salaryAdvances) ? parsed.salaryAdvances : seed.salaryAdvances
+        };
+      } catch (e) {
+        return seed;
+      }
+    }
+
+    let appState = loadAppState();
+
+    function persistState() {
+      appState._lastModified = Date.now();
+      localStorage.setItem(DB_KEY, JSON.stringify(appState));
+      if (gmailSession && gmailSession.email) {
+        writeCloudVault(gmailSession.email, appState);
+      }
+      renderSummaryStrip();
+      renderIconGrid();
+      renderCustomerRows();
+      updateGmailHeaderBadge();
+    }
+
+    async function refreshDashboard() {
+      if (gmailSession && gmailSession.email) {
+        const remote = await pullFromFirebaseRest(gmailSession.email);
+        const localVault = readCloudVault(gmailSession.email);
+        const newest = (remote && remote.state && Number(remote.updatedAt || 0) > Number(appState._lastModified || 0))
+          ? remote
+          : ((localVault && localVault.state && Number(localVault.updatedAt || 0) > Number(appState._lastModified || 0)) ? localVault : null);
+
+        if (newest && newest.state) {
+          localStorage.setItem(DB_KEY, JSON.stringify(newest.state));
+          appState = loadAppState();
+        }
+        writeCloudVault(gmailSession.email, appState);
+      }
+      persistState();
+      if (currentSubView) renderSubViewContent();
+      toast('জিমেইল ক্লাউডে ডাটা সিংক ও রিফ্রেশ হয়েছে');
+    }
+
+    function resetAllData() {
+      appState = createInitialState();
+      selectedStaffId = appState.staffList[0]?.id || '';
+      selectedCalMonth = monthKeyNow();
+      selectedAbsentDate = dateStrFromOffset(0);
+      persistState();
+      closeModalSheet();
+      closeSubView();
+      toast('সব ডেটা ডিফল্ট অবস্থায় রিসেট হয়েছে');
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toastPopup');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove('show'), 2300);
+    }
+
+    function openModalSheet(heading, bodyHtml) {
+      document.getElementById('modalHeading').textContent = heading;
+      document.getElementById('modalContent').innerHTML = bodyHtml;
+      document.getElementById('modalLayer').classList.add('open');
+    }
+
+    function closeModalSheet() {
+      document.getElementById('modalLayer').classList.remove('open');
+    }
+
+    function handleModalBackdrop(e) {
+      if (e.target.id === 'modalLayer') closeModalSheet();
+    }
+
+    // 4-column Dashboard Grid
+    const ALL_GRID_ITEMS = [
+      { id: 'customers', label: 'কাস্টমার' },
+      { id: 'suppliers', label: 'সাপ্লায়ার' },
+      { id: 'products', label: 'পণ্য' },
+      { id: 'newSale', label: 'বিক্রয়' },
+      { id: 'orders', label: 'অর্ডার', badge: 'pending' },
+      { id: 'purchase', label: 'ক্রয়' },
+      { id: 'reminderMsg', label: 'তাগাদা\nমেসেজ' },
+      { id: 'brand', label: 'ব্র্যান্ড' },
+      { id: 'category', label: 'ক্যাটাগরি' },
+      { id: 'stockUnit', label: 'স্টক\nইউনিট' },
+      { id: 'delivered', label: 'ডেলিভারি\nসফল', badge: 'delivered' },
+      { id: 'monthlyOrder', label: 'মাসিক\nঅর্ডার' },
+      { id: 'staffAdvance', label: 'স্টাফ ও\nঅ্যাডভান্স' },
+      { id: 'statement', label: 'স্টেটমেন্ট' },
+      { id: 'collection', label: 'বাকি\nআদায়' },
+      { id: 'customerReport', label: 'কাস্টমার\nরিপোর্ট' },
+      { id: 'printer', label: 'প্রিন্টার' }
+    ];
+
+    function getGridIconSvg(id) {
+      switch (id) {
+        case 'customers':
+          return `<svg width="42" height="36" viewBox="0 0 48 40" fill="none">
+            <rect x="6" y="5" width="36" height="30" rx="5" fill="#e8f1fc" stroke="#2d6ec8" stroke-width="2.2"/>
+            <circle cx="24" cy="16" r="4.5" fill="#2d6ec8"/>
+            <path d="M16.5 29c0-3.6 3.3-6 7.5-6s7.5 2.4 7.5 6" fill="#2d6ec8"/>
+            <circle cx="14.5" cy="17.5" r="3.3" fill="#6aa0e6"/>
+            <path d="M9.5 29c0-2.6 2.2-4.5 5-4.5" stroke="#6aa0e6" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="33.5" cy="17.5" r="3.3" fill="#6aa0e6"/>
+            <path d="M38.5 29c0-2.6-2.2-4.5-5-4.5" stroke="#6aa0e6" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>`;
+        case 'suppliers':
+          return `<svg width="42" height="36" viewBox="0 0 48 40" fill="none">
+            <circle cx="22" cy="10" r="4.5" fill="#f5b895" stroke="#b96d49" stroke-width="1.5"/>
+            <path d="M13 24c0-4 4-6.5 9-6.5s9 2.5 9 6.5v9H13v-9z" fill="#ffe19c" stroke="#b98732" stroke-width="1.6"/>
+            <rect x="24" y="19" width="13" height="16" rx="2" fill="#ffffff" stroke="#d8647c" stroke-width="1.8"/>
+            <line x1="27" y1="24" x2="34" y2="24" stroke="#d8647c" stroke-width="1.6" stroke-linecap="round"/>
+            <line x1="27" y1="28" x2="34" y2="28" stroke="#d8647c" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>`;
+        case 'products':
+          return `<svg width="42" height="36" viewBox="0 0 48 40" fill="none">
+            <path d="M24 5L38 12.5V27.5L24 35L10 27.5V12.5L24 5Z" fill="#9be3dc" stroke="#267d76" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M10 12.5L24 20L38 12.5" stroke="#267d76" stroke-width="2"/>
+            <path d="M24 20V35" stroke="#267d76" stroke-width="2"/>
+          </svg>`;
+        case 'newSale':
+          return `<svg width="42" height="36" viewBox="0 0 48 40" fill="none">
+            <rect x="8" y="6" width="28" height="21" rx="3" fill="#fff3f6" stroke="#c44d66" stroke-width="2"/>
+            <circle cx="22" cy="16.5" r="4.5" stroke="#c44d66" stroke-width="1.8"/>
+            <path d="M13 33H31" stroke="#c44d66" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M31 7H40V15L35.5 19.5L31 15V7Z" fill="#f7b7c4" stroke="#a93750" stroke-width="1.6"/>
+          </svg>`;
+        case 'orders':
+          return `<svg width="42" height="36" viewBox="0 0 48 40" fill="none">
+            <rect x="12" y="6" width="22" height="29" rx="3" fill="#fff7e6" stroke="#d98218" stroke-width="2"/>
+            <rect x="18" y="3" width="10" height="5" rx="1.5" fill="#f5b041" stroke="#b96d0d" stroke-width="1.5"/>
+            <line x1="16" y1="14" x2="29" y2="14" stroke="#d98218" stroke-width="1.8" stroke-linecap="round"/>
+            <line x1="16" y1="19" x2="26" y2="19" stroke="#d98218" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="32" cy="29" r="6" fill="#22a65b"/>
+            <path d="M29.3 29L31.2 31L34.8 27" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>`;
+        case 'purchase':
+          return `<svg width="42" height="36" viewBox="0 0 48 40" fill="none">
+            <circle cx="18" cy="33" r="2.6" fill="#2b8a7e"/>
+            <circle cx="32" cy="33" r="2.6" fill="#2b8a7e"/>
+            <path d="M7 9H12L15.5 26H35L38.5 14H13.5" stroke="#2b8a7e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="20" y="7" width="6" height="7" rx="1" fill="#9be3dc" stroke="#2b8a7e" stroke-width="1.5"/>
+            <rect x="27" y="8" width="6" height="6" rx="1" fill="#ffe19c" stroke="#b98732" stroke-width="1.5"/>
+          </svg>`;
+        case 'reminderMsg':
+          return `<svg width="42" height="36" viewBox="0 0 48 40" fill="none">
+            <path d="M10 9C10 7.3 11.3 6 13 6H35C36.7 6 38 7.3 38 9V23C38 24.7 36.7 26 35 26H20L13 32V26H13C11.3 26 10 24.7 10 23V9Z" fill="#ee8598" stroke="#c44d66" stroke-width="1.6"/>
+            <line x1="16" y1="13" x2="32" y2="13" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+            <line x1="16" y1="19" x2="26" y2="19" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>`;
+        case 'brand':
+          return `<svg width="42" height="36" viewBox="0 0 48 40" fill="none">
+            <path d="M18 23L15 35L24 30.5L33 35L30 23" fill="#e57388" stroke="#a93750" stroke-width="1.6" stroke-linejoin="round"/>
+            <circle cx="24" cy="15" r="9.5" fill="#f497a8" stroke="#c44d66" stroke-width="1.8"/>
+            <path d="M24 10.5L25.5 13.6L29 14.1L26.5 16.5L27.1 20L24 18.3L20.9 20L21.5 16.5L19 14.1L22.5 13.6L24 10.5Z" fill="#ffffff"/>
+          </svg>`;
+        case 'category':
+          return `<svg width="42" height="36" viewBox="0 0 48 40" fill="none">
+            <rect x="12" y="7" width="9" height="9" rx="2" fill="#e57388"/>
+            <circle cx="31.5" cy="11.5" r="4.8" fill="#e57388"/>
+            <polygon points="16.5,21 11.5,31 21.5,31" fill="#e57388"/>
+            <rect x="27" y="22" width="8.5" height="8.5" rx="1.5" transform="rotate(45 31.2 26.2)" fill="#c44d66"/>
+          </svg>`;
+        case 'stockUnit':
+          return `<svg width="42" height="36" viewBox="0 0 48 40" fill="none">
+            <line x1="24" y1="7" x2="24" y2="33" stroke="#d8647c" stroke-width="2.4" stroke-linecap="round"/>
+            <line x1="12" y1="12" x2="36" y2="12" stroke="#d8647c" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M12 12L8 22H16L12 12Z" fill="#f8c5cf" stroke="#d8647c" stroke-width="1.6"/>
+            <path d="M36 12L32 22H40L36 12Z" fill="#f8c5cf" stroke="#d8647c" stroke-width="1.6"/>
+            <line x1="16" y1="33" x2="32" y2="33" stroke="#d8647c" stroke-width="2.6" stroke-linecap="round"/>
+          </svg>`;
+        case 'delivered':
+          return `<svg width="42" height="36" viewBox="0 0 48 40" fill="none">
+            <rect x="11" y="6" width="26" height="28" rx="4" fill="#e6f7ef" stroke="#1b9c5c" stroke-width="2"/>
+            <circle cx="24" cy="20" r="8" fill="#23ad68"/>
+            <path d="M20 20.2L22.8 23L28.3 17.2" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>`;
+        case 'monthlyOrder':
+          return `<svg width="42" height="36" viewBox="0 0 48 40" fill="none">
+            <rect x="10" y="8" width="28" height="25" rx="4" fill="#fff5f7" stroke="#c44d66" stroke-width="2"/>
+            <line x1="10" y1="15" x2="38" y2="15" stroke="#c44d66" stroke-width="2"/>
+            <line x1="16" y1="5" x2="16" y2="11" stroke="#c44d66" stroke-width="2.2" stroke-linecap="round"/>
+            <line x1="32" y1="5" x2="32" y2="11" stroke="#c44d66" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="18" cy="22" r="2" fill="#23ad68"/>
+            <circle cx="24" cy="22" r="2" fill="#23ad68"/>
+            <circle cx="30" cy="22" r="2" fill="#c93b3b"/>
+          </svg>`;
+        case 'staffAdvance':
+          return `<svg width="42" height="36" viewBox="0 0 48 40" fill="none">
+            <circle cx="19" cy="13" r="5" fill="#f7c6d0" stroke="#c44d66" stroke-width="1.8"/>
+            <path d="M10 31c0-4.5 4-7.5 9-7.5s9 3 9 7.5" fill="#fce6eb" stroke="#c44d66" stroke-width="1.8"/>
+            <rect x="27" y="16" width="13" height="15" rx="2.5" fill="#23ad68" stroke="#187d4a" stroke-width="1.6"/>
+            <path d="M30.5 23.5L32.5 25.5L36.5 21" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>`;
+        case 'statement':
+          return `<svg width="42" height="36" viewBox="0 0 48 40" fill="none">
+            <rect x="13" y="5" width="22" height="30" rx="2.5" fill="#eef2ff" stroke="#6c7ae0" stroke-width="2"/>
+            <rect x="17" y="23" width="3" height="7" fill="#6c7ae0"/>
+            <rect x="22.5" y="19" width="3" height="11" fill="#6c7ae0"/>
+            <rect x="28" y="15" width="3" height="15" fill="#6c7ae0"/>
+          </svg>`;
+        case 'collection':
+          return `<svg width="42" height="36" viewBox="0 0 48 40" fill="none">
+            <rect x="19" y="8" width="16" height="10" rx="2" fill="#47b865" stroke="#2d8a45" stroke-width="1.5"/>
+            <circle cx="27" cy="13" r="2.5" fill="#d8f7e0"/>
+            <path d="M9 26H21L26 24C28 23.5 30 25 28.5 27L21 32H9V26Z" fill="#f5be96" stroke="#b56b3d" stroke-width="1.5"/>
+            <rect x="6" y="24" width="5" height="9" rx="1" fill="#2c5cc5"/>
+          </svg>`;
+        case 'customerReport':
+          return `<svg width="42" height="36" viewBox="0 0 48 40" fill="none">
+            <path d="M13 5H29L35 11V35H13V5Z" fill="#e6f4ff" stroke="#5aa9e6" stroke-width="1.8"/>
+            <circle cx="23" cy="16" r="3.5" fill="#2b7bb9"/>
+            <path d="M17.5 24c0-2.5 2.5-4 5.5-4s5.5 1.5 5.5 4" fill="#2b7bb9"/>
+          </svg>`;
+        case 'printer':
+        default:
+          return `<svg width="42" height="36" viewBox="0 0 48 40" fill="none">
+            <rect x="15" y="5" width="18" height="8" rx="1.5" fill="#fff5f7" stroke="#d8647c" stroke-width="1.8"/>
+            <rect x="10" y="13" width="28" height="13" rx="3" fill="#f7b7c4" stroke="#c44d66" stroke-width="1.8"/>
+            <rect x="15" y="22" width="18" height="12" rx="1.5" fill="#ffffff" stroke="#d8647c" stroke-width="1.8"/>
+          </svg>`;
+      }
+    }
+
+    function setupBottomBarIcons() {
+      document.getElementById('tab-icon-hisabpe').innerHTML = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#c44d66" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="12" r="3.5"/><path d="M12 9.5v5"/></svg>`;
+      document.getElementById('tab-icon-notes').innerHTML = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#c44d66" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="9" y1="12" x2="15" y2="12"/><circle cx="16" cy="17" r="2.5" stroke="#22a65b"/></svg>`;
+      document.getElementById('tab-icon-home').innerHTML = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#a93750" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>`;
+      document.getElementById('tab-icon-cashbox').innerHTML = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#268a63" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="9" width="16" height="11" rx="2"/><path d="M3 9l2-4h14l2 4"/><path d="M12 5v4"/></svg>`;
+      document.getElementById('tab-icon-newparty').innerHTML = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#c44d66" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="10.5" cy="10" r="2.5"/><path d="M6.5 16.5c0-2.2 1.8-3.5 4-3.5s4 1.3 4 3.5"/><line x1="16.5" y1="9" x2="16.5" y2="13"/><line x1="14.5" y1="11" x2="18.5" y2="11"/></svg>`;
+    }
+
+    // Contact Auto-Fill (Main Phone Contacts + Directory Modal)
+    function extractPhoneDigits(rawTel) {
+      return String(rawTel || '').replace(/[^\d+]/g, '').trim();
+    }
+
+    function parseDeviceContact(contactObj) {
+      if (!contactObj) return { name: '', phone: '', address: '' };
+
+      let name = '';
+      if (Array.isArray(contactObj.name)) {
+        name = String(contactObj.name[0] || '').trim();
+      } else if (contactObj.name) {
+        name = String(contactObj.name).trim();
+      }
+
+      let phone = '';
+      if (Array.isArray(contactObj.tel) && contactObj.tel.length > 0) {
+        const firstTel = contactObj.tel[0];
+        phone = extractPhoneDigits(typeof firstTel === 'object' ? (firstTel.value || firstTel.number || '') : firstTel);
+      } else if (contactObj.tel) {
+        phone = extractPhoneDigits(typeof contactObj.tel === 'object' ? (contactObj.tel.value || contactObj.tel.number || '') : contactObj.tel);
+      }
+
+      let address = '';
+      const rawAddr = Array.isArray(contactObj.address) ? contactObj.address[0] : contactObj.address;
+      if (typeof rawAddr === 'string') {
+        address = rawAddr.trim();
+      } else if (rawAddr && typeof rawAddr === 'object') {
+        address = [rawAddr.street, rawAddr.city, rawAddr.region].filter(Boolean).join(', ').trim();
+      }
+
+      return { name, phone, address };
+    }
+
+    async function chooseContactAutoFill(onPick) {
+      const directory = [
+        ...appState.customers.map(c => ({ name: c.name, phone: c.phone, address: c.address || '' })),
+        { name: 'মাহমুদুল হাসান', phone: '01711558899', address: 'সোনাডাংগা, খুলনা' },
+        { name: 'রফিকুল ইসলাম', phone: '01819442211', address: 'ময়লাপোতা, খুলনা' },
+        { name: 'আনোয়ার হোসেন', phone: '01914776655', address: 'যশোর রোড, খুলনা' }
+      ];
+
+      if (navigator.contacts && typeof navigator.contacts.select === 'function') {
+        try {
+          const picked = await navigator.contacts.select(['name', 'tel', 'address'], { multiple: false });
+          if (Array.isArray(picked) && picked.length > 0) {
+            const parsed = parseDeviceContact(picked[0]);
+            if (parsed.name || parsed.phone) {
+              onPick(parsed);
+              toast('কন্টাক্ট থেকে নাম ও নম্বর অটো-ফিল হয়েছে');
+              return;
+            }
+          }
+        } catch (err) {
+          // Fallback to directory modal when native contact picker is unavailable or denied
+        }
+      }
+
+      window._dirContacts = directory;
+      window._dirCallback = (item) => {
+        closeModalSheet();
+        onPick({
+          name: String(item.name || '').trim(),
+          phone: extractPhoneDigits(item.phone || ''),
+          address: String(item.address || '').trim()
+        });
+        toast('কন্টাক্ট থেকে নাম ও নম্বর অটো-ফিল হয়েছে');
+      };
+
+      const listHtml = directory.map((item, idx) => `
+        <div onclick="pickDirContact(${idx})" class="p-3 rounded-xl border border-[#eae0e3] bg-[#fffafb] flex items-center justify-between gap-2 cursor-pointer hover:bg-[#fce6eb]">
+          <div>
+            <div class="font-bold text-sm text-[#231d20]">${esc(item.name)}</div>
+            <div class="text-xs text-[#766a70]">📞 ${esc(item.phone)}${item.address ? ' • 📍 ' + esc(item.address) : ''}</div>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg bg-[#fce6eb] text-[#a93750] text-xs font-bold">নির্বাচন</span>
+        </div>
+      `).join('');
+
+      openModalSheet('কন্টাক্ট তালিকা থেকে নির্বাচন করুন', `
+        <div class="text-[11.5px] text-[#766a70] mb-2">ফোনের কন্টাক্ট সিলেক্ট করলে নাম ও ফোন নম্বর স্বয়ংক্রিয়ভাবে বসে যাবে:</div>
+        <div class="space-y-2">${listHtml}</div>
+      `);
+    }
+
+    function pickDirContact(idx) {
+      const item = (window._dirContacts || [])[idx];
+      if (item && typeof window._dirCallback === 'function') {
+        window._dirCallback(item);
+      }
+    }
+
+    function renderSummaryStrip() {
+      const custCount = appState.customers.length + Number(appState.custOffset || 0);
+      const dueSales = appState.sales
+        .filter(s => s.type === 'বাকি বিক্রি' || Number(s.due || 0) > 0)
+        .reduce((a, s) => a + Number(s.due || 0), 0);
+      const creditTotal = Number(appState.creditOffset || 0) + dueSales;
+
+      const cashTotal = appState.sales.reduce((a, s) => a + Number(s.paid || 0), 0);
+      const colTotal = appState.collections.reduce((a, c) => a + Number(c.amount || 0), 0);
+
+      const deboTotal = appState.suppliers.reduce((a, s) => {
+        const amt = Number(s.amount || 0);
+        return s.direction === 'দেবো' ? a + amt : a - amt;
+      }, 0);
+
+      const paboSum = appState.customers
+        .filter(c => Number(c.balance || 0) > 0)
+        .reduce((a, c) => a + Number(c.balance || 0), 0);
+      const paboTotal = paboSum + Number(appState.paboOffset || 0);
+
+      document.getElementById('sumCustCount').textContent = toBn(Math.max(0, custCount));
+      document.getElementById('sumCreditSale').textContent = creditTotal < 0
+        ? `-৳${toBn(Math.abs(Math.round(creditTotal)).toLocaleString('en-US'))}`
+        : fmtTk(creditTotal);
+      document.getElementById('sumCashSale').textContent = fmtTk(cashTotal);
+      document.getElementById('sumCollection').textContent = toBn(Math.round(colTotal));
+      document.getElementById('sumTotalDebo').textContent = toBn(Math.max(0, Math.round(deboTotal)));
+      document.getElementById('sumTotalPabo').textContent = `৳${toBn(Math.max(0, Math.round(paboTotal)).toLocaleString('en-US'))}`;
+    }
+
+    function renderIconGrid() {
+      const grid = document.getElementById('iconGrid');
+      const pendingCount = appState.orders.filter(o => o.status !== 'delivered').length;
+      const deliveredCount = appState.orders.filter(o => o.status === 'delivered').length;
+
+      grid.innerHTML = ALL_GRID_ITEMS.map(item => {
+        let badgeHtml = '';
+        if (item.badge === 'pending') badgeHtml = `<span class="cell-badge">${toBn(pendingCount)}</span>`;
+        else if (item.badge === 'delivered') badgeHtml = `<span class="cell-badge">${toBn(deliveredCount)}</span>`;
+
+        return `
+          <button type="button" onclick="openSubView('${item.id}')" class="grid-cell">
+            ${badgeHtml}
+            <div class="w-11 h-11 flex items-center justify-center">${getGridIconSvg(item.id)}</div>
+            <span class="text-xs font-semibold text-[#231d20] text-center leading-tight">${esc(item.label).replace(/\n/g, '<br/>')}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderCustomerRows() {
+      const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+      const wrap = document.getElementById('customerRowsContainer');
+      const filtered = appState.customers.filter(c =>
+        c.name.toLowerCase().includes(q) || (c.phone || '').toLowerCase().includes(q)
+      );
+
+      if (!filtered.length) {
+        wrap.innerHTML = `<div class="bg-white p-6 text-center text-xs text-[#766a70] border-b border-[#eae0e3]">কোনো কাস্টমার পাওয়া যায়নি</div>`;
+        return;
+      }
+
+      wrap.innerHTML = filtered.map(c => `
+        <div class="customer-item">
+          <div onclick="openSubView('customerLedger', '${c.id}')" class="flex items-center gap-3 min-w-0 flex-1 cursor-pointer">
+            <div class="w-11 h-11 rounded-full bg-[#f0eaec] text-[#766a70] flex items-center justify-center shrink-0">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                <circle cx="12" cy="8" r="4" />
+                <path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5" />
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="font-bold text-sm text-[#231d20] truncate">${esc(c.name)}</span>
+                <span class="px-1.5 py-0.5 rounded bg-[#edf2ff] text-[#2563eb] text-[10.5px] font-bold shrink-0">${esc(c.tag || 'গ্রাহ:')}</span>
+              </div>
+              <div class="text-[11.5px] text-[#766a70] truncate">${esc(c.lastTime || '')}</div>
+            </div>
+          </div>
+
+          <div class="text-right shrink-0 mr-1">
+            <div class="font-bold text-sm ${Number(c.balance || 0) >= 0 ? 'text-[#c83747]' : 'text-[#158055]'}">${toBn(c.balance || 0)}</div>
+            <div class="text-[11px] text-[#766a70]">${esc(c.lastSale || 'বিক্রয় ৳০')}</div>
+          </div>
+
+          <div class="flex items-center gap-1 shrink-0">
+            ${c.phone ? `
+              <a href="tel:${esc(c.phone)}" title="কল দিন" class="w-8 h-9 rounded-lg border border-[#eae0e3] bg-[#fff7f8] text-[#158055] flex items-center justify-center text-xs font-bold no-underline">📞</a>
+            ` : ''}
+            <button type="button" onclick="openSubView('customerLedger', '${c.id}')" title="খাতা দেখুন" class="w-8 h-9 rounded-lg border border-[#eae0e3] bg-[#fce6eb]/70 text-[#a93750] flex items-center justify-center cursor-pointer">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <rect x="4" y="4" width="16" height="16" rx="2" />
+                <line x1="8" y1="9" x2="16" y2="9" />
+                <line x1="8" y1="13" x2="16" y2="13" />
+                <line x1="8" y1="17" x2="13" y2="17" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function handleBottomTab(tab) {
+      document.querySelectorAll('.bottom-tab').forEach(b => b.classList.remove('active'));
+      if (tab === 'home') {
+        document.getElementById('tab-home').classList.add('active');
+        closeSubView();
+      } else if (tab === 'hisabpe') {
+        document.getElementById('tab-hisabpe').classList.add('active');
+        openSubView('collection');
+      } else if (tab === 'notes') {
+        document.getElementById('tab-notes').classList.add('active');
+        openSubView('notes');
+      } else if (tab === 'cashbox') {
+        document.getElementById('tab-cashbox').classList.add('active');
+        openSubView('statement');
+      } else if (tab === 'newparty') {
+        document.getElementById('tab-newparty').classList.add('active');
+        openSubView('customers');
+        openAddCustomerModal();
+      }
+    }
+
+    function openSubView(viewName, contextId = null) {
+      currentSubView = viewName;
+      activeSubContext = contextId;
+      document.getElementById('subviewOverlay').classList.add('open');
+      document.getElementById('subviewOverlay').scrollTop = 0;
+      renderSubViewContent();
+    }
+
+    function closeSubView() {
+      currentSubView = null;
+      activeSubContext = null;
+      document.getElementById('subviewOverlay').classList.remove('open');
+      document.querySelectorAll('.bottom-tab').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-home').classList.add('active');
+    }
+
+    function renderSubViewContent() {
+      const titleEl = document.getElementById('subviewTitle');
+      const actionEl = document.getElementById('subviewHeaderAction');
+      const bodyEl = document.getElementById('subviewBody');
+      const overlayHeader = document.getElementById('subviewMainHeader');
+      actionEl.innerHTML = '';
+      if (overlayHeader) overlayHeader.style.display = '';
+
+      switch (currentSubView) {
+        case 'customers':
+          titleEl.textContent = 'কাস্টমার তালিকা ও খাতা';
+          actionEl.innerHTML = `<button type="button" onclick="openAddCustomerModal()" class="px-2.5 py-1 rounded-lg bg-white/20 text-white text-xs font-bold cursor-pointer">+ নতুন</button>`;
+          bodyEl.innerHTML = buildCustomersSubView();
+          break;
+        case 'customerLedger':
+          if (overlayHeader) overlayHeader.style.display = 'none';
+          titleEl.textContent = 'লেনদেনের বিবরণ / খাতা';
+          bodyEl.innerHTML = buildCustomerLedgerSubView(activeSubContext);
+          break;
+        case 'suppliers':
+          titleEl.textContent = 'সাপ্লায়ার তালিকা ও হিসাব';
+          bodyEl.innerHTML = buildSuppliersSubView();
+          break;
+        case 'products':
+          titleEl.textContent = 'পণ্য তালিকা ও বিবরণ';
+          actionEl.innerHTML = `<button type="button" onclick="openProductModal(null)" class="px-2.5 py-1 rounded-lg bg-white/20 text-white text-xs font-bold cursor-pointer">+ নতুন পণ্য</button>`;
+          bodyEl.innerHTML = buildProductsSubView();
+          break;
+        case 'newSale':
+          titleEl.textContent = 'নতুন বিক্রয়';
+          bodyEl.innerHTML = buildNewSaleSubView();
+          break;
+        case 'orders':
+          titleEl.textContent = 'অর্ডার ব্যবস্থাপনা';
+          actionEl.innerHTML = `<button type="button" onclick="openNewOrderModal()" class="px-2.5 py-1 rounded-lg bg-white/20 text-white text-xs font-bold cursor-pointer">+ নতুন অর্ডার</button>`;
+          bodyEl.innerHTML = buildOrdersSubView('pending');
+          break;
+        case 'delivered':
+          titleEl.textContent = 'ডেলিভারি সফল তালিকা';
+          actionEl.innerHTML = `<button type="button" onclick="openSubView('orders')" class="px-2.5 py-1 rounded-lg bg-white/20 text-white text-xs font-bold cursor-pointer">পেন্ডিং অর্ডার</button>`;
+          bodyEl.innerHTML = buildOrdersSubView('delivered');
+          break;
+        case 'collection':
+          titleEl.textContent = 'বাকি আদায় বিস্তারিত রিপোর্ট';
+          actionEl.innerHTML = `<button type="button" onclick="openCollectModal('')" class="px-2.5 py-1 rounded-lg bg-white/20 text-white text-xs font-bold cursor-pointer">+ জমা নিন</button>`;
+          bodyEl.innerHTML = buildCollectionSubView();
+          break;
+        case 'monthlyOrder':
+          titleEl.textContent = 'মাসিক অর্ডার রিপোর্ট';
+          bodyEl.innerHTML = buildMonthlyOrderSubView();
+          break;
+        case 'staffAdvance':
+          titleEl.textContent = 'স্টাফ হাজিরা ও অ্যাডভান্স';
+          actionEl.innerHTML = `<button type="button" onclick="openAddStaffModal()" class="px-2.5 py-1 rounded-lg bg-white/20 text-white text-xs font-bold cursor-pointer">+ স্টাফ</button>`;
+          bodyEl.innerHTML = buildStaffAdvanceSubView();
+          break;
+        case 'purchase':
+          titleEl.textContent = 'পণ্য ক্রয় ও স্টক বৃদ্ধি';
+          bodyEl.innerHTML = buildPurchaseSubView();
+          break;
+        case 'notes':
+          titleEl.textContent = 'ব্যবসায়িক নোট';
+          bodyEl.innerHTML = buildNotesSubView();
+          break;
+        default:
+          titleEl.textContent = ALL_GRID_ITEMS.find(g => g.id === currentSubView)?.label.replace(/\n/g, ' ') || 'রিপোর্ট';
+          bodyEl.innerHTML = buildExtraSubView(currentSubView);
+          break;
+      }
+    }
+
+    // Customers & Ledger (Matches screenshot 222538.jpg)
+    function buildCustomersSubView() {
+      const cards = appState.customers.map(c => `
+        <div class="bg-white rounded-2xl border border-[#eae0e3] p-3.5 flex items-center justify-between gap-2 shadow-sm">
+          <div onclick="openSubView('customerLedger', '${c.id}')" class="min-w-0 flex-1 cursor-pointer">
+            <div class="font-bold text-sm text-[#231d20] truncate">${esc(c.name)}</div>
+            <div class="text-xs text-[#766a70]">📞 ${esc(c.phone || 'নম্বর নেই')}${c.address ? ' • 📍 ' + esc(c.address) : ''}</div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="text-[11px] text-[#766a70]">বাকি ব্যালেন্স</div>
+            <div class="font-bold text-sm ${Number(c.balance || 0) >= 0 ? 'text-[#c83747]' : 'text-[#158055]'}">${fmtTk(c.balance)}</div>
+            <button type="button" onclick="openSubView('customerLedger', '${c.id}')" class="mt-1 px-2.5 py-1 rounded-lg bg-[#fce6eb] text-[#a93750] text-xs font-bold cursor-pointer">বাকির লেনদেন</button>
+          </div>
+        </div>
+      `).join('');
+
+      return `
+        <div class="bg-white rounded-2xl border border-[#eae0e3] p-3 mb-3 flex items-center justify-between shadow-sm">
+          <div class="text-xs text-[#766a70]">মোট তালিকাভুক্ত কাস্টমার: <strong>${toBn(appState.customers.length)}জন</strong></div>
+          <button type="button" onclick="openAddCustomerModal()" class="px-3 py-1.5 rounded-xl bg-[#d8647c] text-white text-xs font-bold cursor-pointer">+ কাস্টমার</button>
+        </div>
+        <div class="space-y-2.5">${cards}</div>
+      `;
+    }
+
+    function openAddCustomerModal() {
+      openModalSheet('নতুন কাস্টমার যোগ করুন', `
+        <form onsubmit="submitNewCustomer(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-[#766a70] mb-1">কাস্টমারের নাম *</label>
+            <div class="flex gap-2">
+              <input type="text" id="cNameIn" required placeholder="যেমন: পারভেজ বেডিং হাউজ" class="w-full px-3 py-2 rounded-xl border border-[#e2d5d9] text-sm" />
+              <button type="button" onclick="chooseContactAutoFill(({name,phone,address})=>{ if(name) document.getElementById('cNameIn').value=name; if(phone) document.getElementById('cPhoneIn').value=phone; if(address) document.getElementById('cAddrIn').value=address; })" class="px-3 py-2 rounded-xl bg-[#fce6eb] text-[#a93750] text-xs font-bold shrink-0 cursor-pointer">📇 কন্টাক্ট</button>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#766a70] mb-1">ফোন নাম্বার *</label>
+            <input type="tel" id="cPhoneIn" required placeholder="01715-704622" class="w-full px-3 py-2 rounded-xl border border-[#e2d5d9] text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#766a70] mb-1">ঠিকানা (ঐচ্ছিক)</label>
+            <input type="text" id="cAddrIn" placeholder="সোনাডাংগা, খুলনা" class="w-full px-3 py-2 rounded-xl border border-[#e2d5d9] text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#766a70] mb-1">প্রারম্ভিক জের / বাকি (৳)</label>
+            <input type="number" id="cBalIn" step="any" value="0" class="w-full px-3 py-2 rounded-xl border border-[#e2d5d9] text-sm" />
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-[#d8647c] text-white font-bold text-sm cursor-pointer">সংরক্ষণ করুন</button>
+        </form>
+      `);
+    }
+
+    function submitNewCustomer(e) {
+      e.preventDefault();
+      const name = document.getElementById('cNameIn').value.trim();
+      const phone = document.getElementById('cPhoneIn').value.trim();
+      const address = document.getElementById('cAddrIn').value.trim();
+      const bal = Number(document.getElementById('cBalIn').value || 0);
+      if (!name) return;
+
+      const stamp = nowInputVal();
+      appState.customers.unshift({
+        id: 'c_' + Date.now(),
+        name,
+        phone,
+        address,
+        tag: 'গ্রাহ:',
+        lastTime: fmtDateTimeBn(stamp),
+        lastSale: bal > 0 ? `জের ${fmtTk(bal)}` : 'বিক্রয় ৳০',
+        balance: bal,
+        ledger: bal !== 0 ? [{ id: 'l_' + Date.now(), date: stamp, type: 'জের', note: 'প্রারম্ভিক জের', give: Math.max(0, bal), take: 0, balance: bal, imageData: '' }] : []
+      });
+
+      persistState();
+      closeModalSheet();
+      if (currentSubView) renderSubViewContent();
+      toast('নতুন কাস্টমার যুক্ত হয়েছে');
+    }
+
+    let custTxDraft = {
+      customerId: '',
+      type: 'বিক্রয়',
+      date: nowInputVal(),
+      saleAmt: '',
+      depositAmt: '',
+      note: '',
+      sendSms: false,
+      imageData: '',
+      showAllHistory: false
+    };
+
+    function resetCustTxDraft(custId) {
+      custTxDraft = {
+        customerId: custId,
+        type: 'বিক্রয়',
+        date: nowInputVal(),
+        saleAmt: '',
+        depositAmt: '',
+        note: '',
+        sendSms: false,
+        imageData: '',
+        showAllHistory: false
+      };
+    }
+
+    function compressLedgerImageFile(file, callback) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const img = new Image();
+        img.onload = function () {
+          const maxDim = 760;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.68);
+          callback(dataUrl);
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleLedgerPhotoInput(inputEl) {
+      const file = inputEl.files && inputEl.files[0];
+      if (!file) return;
+      compressLedgerImageFile(file, (compressedUrl) => {
+        custTxDraft.imageData = compressedUrl;
+        renderSubViewContent();
+        toast('মেমো/রসিদের ছবি সংযুক্ত হয়েছে');
+      });
+    }
+
+    function removeCustTxPhoto() {
+      custTxDraft.imageData = '';
+      renderSubViewContent();
+    }
+
+    function openLedgerImageViewer(custId, ledgerId) {
+      const cust = appState.customers.find(c => c.id === custId);
+      const entry = cust && (cust.ledger || []).find(l => l.id === ledgerId);
+      if (!entry || !entry.imageData) return;
+
+      openModalSheet(`${esc(entry.type)} — রসিদ / ছবি`, `
+        <div class="space-y-3">
+          <div class="text-xs text-[#766a70] flex items-center justify-between">
+            <span>🗓️ ${esc(fmtDateTimeBn(entry.date))}</span>
+            <span class="font-bold text-[#231d20]">${entry.give > 0 ? 'বিক্রি: ' + fmtTk(entry.give) : ''}${entry.take > 0 ? ' • জমা: ' + fmtTk(entry.take) : ''}</span>
+          </div>
+          ${entry.note ? `<div class="p-2.5 rounded-xl bg-[#fff5f7] text-xs text-[#231d20]">📝 ${esc(entry.note)}</div>` : ''}
+          <div class="rounded-2xl overflow-hidden border border-[#eae0e3] bg-[#f8f5f6]">
+            <img src="${entry.imageData}" alt="লেনদেনের ছবি" class="w-full h-auto max-h-[62vh] object-contain mx-auto block" />
+          </div>
+        </div>
+      `);
+    }
+
+    function openCustLedgerMenu(custId) {
+      const cust = appState.customers.find(c => c.id === custId);
+      if (!cust) return;
+      openModalSheet(cust.name, `
+        <div class="space-y-2">
+          ${cust.phone ? `<a href="tel:${esc(cust.phone)}" class="block w-full py-2.5 px-3 rounded-xl bg-[#e6f7ef] text-[#158055] text-sm font-bold no-underline">📞 কল দিন (${esc(toBn(cust.phone))})</a>` : ''}
+          <button type="button" onclick="closeModalSheet();copyTextMsg('${esc(cust.name)}', ${Number(cust.balance || 0)})" class="w-full py-2.5 px-3 rounded-xl bg-[#fce6eb] text-left text-sm font-bold text-[#a93750] cursor-pointer">💬 বাকি তাগাদা মেসেজ কপি</button>
+          <button type="button" onclick="closeModalSheet();custTxDraft.showAllHistory=!custTxDraft.showAllHistory;renderSubViewContent()" class="w-full py-2.5 px-3 rounded-xl bg-[#fff5f7] text-left text-sm font-bold text-[#231d20] cursor-pointer">📒 সকল লেনদেন ও ছবি দেখুন</button>
+        </div>
+      `);
+    }
+
+    function submitCustomerDueEntry(e, custId) {
+      e.preventDefault();
+      const cust = appState.customers.find(c => c.id === custId);
+      if (!cust) return;
+
+      const saleVal = Number(custTxDraft.saleAmt || 0);
+      const depositVal = Number(custTxDraft.depositAmt || 0);
+      const txType = custTxDraft.type || 'বিক্রয়';
+      const txDate = custTxDraft.date || nowInputVal();
+      const txNote = (custTxDraft.note || '').trim();
+      const txImg = custTxDraft.imageData || '';
+
+      if (saleVal <= 0 && depositVal <= 0) {
+        toast('বিক্রি বা জমার পরিমাণ লিখুন');
+        return;
+      }
+
+      let giveAmt = saleVal;
+      let takeAmt = depositVal;
+
+      if (txType === 'পেমেন্ট' || txType === 'গ্রহণ' || txType === 'অগ্রিম পরিশোধ') {
+        if (depositVal <= 0 && saleVal > 0) {
+          takeAmt = saleVal;
+          giveAmt = 0;
+        }
+      } else if (txType === 'প্রদান' || txType === 'জের') {
+        if (giveAmt <= 0 && depositVal > 0) {
+          giveAmt = depositVal;
+          takeAmt = 0;
+        }
+      }
+
+      cust.balance = Number(cust.balance || 0) + giveAmt - takeAmt;
+      cust.lastTime = fmtDateTimeBn(txDate);
+      if (giveAmt > 0) {
+        cust.lastSale = `${txType} ${fmtTk(giveAmt)}`;
+      } else if (takeAmt > 0) {
+        cust.lastSale = `${txType} ${fmtTk(takeAmt)}`;
+      }
+
+      cust.ledger = cust.ledger || [];
+      cust.ledger.unshift({
+        id: 'l_' + Date.now(),
+        date: txDate,
+        type: txType,
+        note: txNote,
+        give: giveAmt,
+        take: takeAmt,
+        balance: cust.balance,
+        imageData: txImg
+      });
+
+      if (takeAmt > 0) {
+        appState.collections.unshift({
+          id: 'col_' + Date.now(),
+          customerId: cust.id,
+          customerName: cust.name,
+          phone: cust.phone || '',
+          amount: takeAmt,
+          method: txType,
+          note: txNote,
+          date: txDate
+        });
+      }
+
+      if (giveAmt > 0 && txType === 'বিক্রয়') {
+        const duePart = Math.max(0, giveAmt - takeAmt);
+        appState.sales.unshift({
+          id: 'sl_' + Date.now(),
+          date: txDate,
+          customerId: cust.id,
+          customerName: cust.name,
+          type: duePart > 0 ? 'বাকি বিক্রি' : 'নগদ বিক্রি',
+          items: [],
+          subtotal: giveAmt,
+          discount: 0,
+          paid: takeAmt,
+          due: duePart
+        });
+      }
+
+      const shouldCopyMsg = custTxDraft.sendSms;
+      const savedBal = cust.balance;
+      const savedName = cust.name;
+
+      resetCustTxDraft(cust.id);
+      persistState();
+      renderSubViewContent();
+
+      if (shouldCopyMsg) {
+        copyTextMsg(savedName, savedBal);
+        toast('লেনদেন সংরক্ষিত ও হিসাব মেসেজ কপি হয়েছে');
+      } else {
+        toast('লেনদেন সফলভাবে নিশ্চিত হয়েছে');
+      }
+    }
+
+    function buildCustomerLedgerSubView(custId) {
+      const cust = appState.customers.find(c => c.id === custId) || appState.customers[0];
+      if (!cust) return `<div class="bg-white p-4 rounded-2xl text-xs text-center">কাস্টমার পাওয়া যায়নি</div>`;
+
+      if (custTxDraft.customerId !== cust.id) {
+        resetCustTxDraft(cust.id);
+      }
+
+      const initialChar = (cust.name || 'ক').trim().charAt(0);
+      const pillDefs = [
+        { label: 'বিক্রয়', tone: 'tone-red' },
+        { label: 'পেমেন্ট', tone: 'tone-green' },
+        { label: 'গ্রহণ', tone: 'tone-green' },
+        { label: 'প্রদান', tone: 'tone-red' },
+        { label: 'অগ্রিম পরিশোধ', tone: 'tone-green' },
+        { label: 'জের', tone: 'tone-blue' }
+      ];
+
+      const pillsHtml = pillDefs.map(p => {
+        const isActive = custTxDraft.type === p.label;
+        return `
+          <button
+            type="button"
+            onclick="custTxDraft.type='${p.label}';renderSubViewContent()"
+            class="tx-type-pill ${p.tone} ${isActive ? 'active' : ''}"
+          >${esc(p.label)}</button>
+        `;
+      }).join('');
+
+      const rows = cust.ledger || [];
+      const sumGive = rows.reduce((a, r) => a + Number(r.give || 0), 0);
+      const sumTake = rows.reduce((a, r) => a + Number(r.take || 0), 0);
+
+      const historyRowsHtml = rows.length
+        ? rows.map(r => `
+            <div class="ledger-cols py-2.5 px-2.5 border-b border-[#f1e7ea] text-xs bg-white">
+              <div>
+                <div class="text-[10.5px] text-[#766a70]">${esc(fmtDateTimeBn(r.date))}</div>
+                <div class="font-bold text-[#231d20] flex items-center gap-1.5 flex-wrap">
+                  <span>${esc(r.type)}</span>
+                  ${r.imageData ? `
+                    <button
+                      type="button"
+                      onclick="openLedgerImageViewer('${cust.id}', '${r.id}')"
+                      class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#fce6eb] text-[#c83747] text-[10px] font-bold cursor-pointer"
+                    >
+                      <img src="${r.imageData}" alt="রসিদ" class="w-4 h-4 rounded object-cover" />
+                      <span>ছবি</span>
+                    </button>
+                  ` : ''}
+                </div>
+                ${r.note ? `<div class="text-[11px] text-[#766a70]">${esc(r.note)}</div>` : ''}
+              </div>
+              <div class="text-right font-bold text-[#c83747]">${r.give > 0 ? toBn(r.give) : '-'}</div>
+              <div class="text-right font-bold text-[#158055]">${r.take > 0 ? toBn(r.take) : '-'}</div>
+              <div class="text-right font-bold text-[#231d20]">${fmtTk(r.balance)}</div>
+            </div>
+          `).join('')
+        : `<div class="bg-white p-5 text-center text-xs text-[#766a70]">এখনো কোনো লেনদেন রেকর্ড নেই</div>`;
+
+      return `
+        <div class="-m-3 min-h-[calc(100vh-36px)] bg-white">
+          <div class="px-3.5 py-3 bg-white border-b border-[#f0e6e9] flex items-center justify-between gap-2 sticky top-0 z-20">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <button
+                type="button"
+                onclick="closeSubView()"
+                aria-label="ফিরে যান"
+                class="w-9 h-9 rounded-full hover:bg-[#f5eff1] flex items-center justify-center text-[#231d20] text-xl font-bold shrink-0 cursor-pointer"
+              >←</button>
+              <div class="w-10 h-10 rounded-full bg-[#e4e2e4] text-[#231d20] font-bold text-base flex items-center justify-center shrink-0">
+                ${esc(initialChar)}
+              </div>
+              <div class="min-w-0">
+                <div class="font-bold text-[15px] text-[#231d20] truncate leading-tight">${esc(cust.name)}</div>
+                <div class="text-xs text-[#8a8085] font-medium mt-0.5">${esc(cust.phone ? toBn(cust.phone) : 'নম্বর নেই')}</div>
+              </div>
+            </div>
+            <button
+              type="button"
+              onclick="openCustLedgerMenu('${cust.id}')"
+              aria-label="অপশন"
+              class="w-9 h-9 rounded-full hover:bg-[#f5eff1] flex items-center justify-center text-[#231d20] text-lg font-bold shrink-0 cursor-pointer"
+            >⋮</button>
+          </div>
+
+          <div class="px-4 py-2.5 bg-white flex items-center justify-between border-b border-[#f5eef0]">
+            <div class="text-sm font-bold text-[#231d20]">
+              বাকি: <span class="${Number(cust.balance || 0) >= 0 ? 'text-[#c82838]' : 'text-[#158055]'}">${toBn(Math.abs(Math.round(Number(cust.balance || 0))))}</span>
+            </div>
+            <button
+              type="button"
+              onclick="custTxDraft.showAllHistory=!custTxDraft.showAllHistory;renderSubViewContent()"
+              class="text-sm font-bold text-[#1d74d8] flex items-center gap-0.5 cursor-pointer"
+            >
+              <span>${custTxDraft.showAllHistory ? 'নতুন এন্ট্রি ফর্ম' : 'সকল লেনদেন'}</span>
+              <span>›</span>
+            </button>
+          </div>
+
+          ${!custTxDraft.showAllHistory ? `
+            <form onsubmit="submitCustomerDueEntry(event, '${cust.id}')" class="px-4 pt-2.5 pb-6 space-y-3 bg-white">
+              <div class="pill-scroll-row">${pillsHtml}</div>
+
+              <div>
+                <label class="block text-xs font-semibold text-[#5f565b] mb-1.5">তারিখ ও সময়</label>
+                <input
+                  type="datetime-local"
+                  value="${esc(custTxDraft.date)}"
+                  onchange="custTxDraft.date=this.value"
+                  class="w-full px-3.5 py-3 rounded-xl border border-[#dcd6d8] bg-white text-sm font-medium text-[#231d20] outline-none focus:border-[#d8647c]"
+                />
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <input
+                  type="number"
+                  min="0"
+                  step="any"
+                  placeholder="বিক্রি"
+                  value="${esc(custTxDraft.saleAmt)}"
+                  oninput="custTxDraft.saleAmt=this.value"
+                  class="w-full px-3.5 py-3 rounded-xl border border-[#dcd6d8] bg-white text-sm font-semibold text-[#231d20] placeholder-[#9c9297] outline-none focus:border-[#d8647c]"
+                />
+                <input
+                  type="number"
+                  min="0"
+                  step="any"
+                  placeholder="জমা"
+                  value="${esc(custTxDraft.depositAmt)}"
+                  oninput="custTxDraft.depositAmt=this.value"
+                  class="w-full px-3.5 py-3 rounded-xl border border-[#dcd6d8] bg-white text-sm font-semibold text-[#231d20] placeholder-[#9c9297] outline-none focus:border-[#d8647c]"
+                />
+              </div>
+
+              <div>
+                <textarea
+                  rows="3"
+                  placeholder="বিবরণ"
+                  oninput="custTxDraft.note=this.value"
+                  class="w-full px-3.5 py-3 rounded-xl border border-[#dcd6d8] bg-white text-sm text-[#231d20] placeholder-[#9c9297] outline-none focus:border-[#d8647c]"
+                >${esc(custTxDraft.note)}</textarea>
+              </div>
+
+              <div class="flex items-center justify-between gap-2 pt-0.5">
+                <div class="flex items-center gap-2.5">
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked="${custTxDraft.sendSms ? 'true' : 'false'}"
+                    onclick="custTxDraft.sendSms=!custTxDraft.sendSms;renderSubViewContent()"
+                    class="msg-switch ${custTxDraft.sendSms ? 'on' : ''}"
+                  >
+                    <span class="msg-switch-knob"></span>
+                  </button>
+                  <span class="text-sm font-bold ${custTxDraft.sendSms ? 'text-[#231d20]' : 'text-[#8e858a]'}">হিসাব মেসেজ</span>
+                </div>
+
+                <div>
+                  <input
+                    type="file"
+                    id="ledgerPhotoFileInput"
+                    accept="image/*"
+                    class="hidden"
+                    onchange="handleLedgerPhotoInput(this)"
+                  />
+                  <button
+                    type="button"
+                    onclick="document.getElementById('ledgerPhotoFileInput').click()"
+                    class="px-3.5 py-2 rounded-xl border border-[#e3d9dc] bg-white hover:bg-[#fff5f7] text-[#231d20] text-sm font-bold inline-flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                  >
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#d45d74" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                      <circle cx="12" cy="13" r="4" />
+                    </svg>
+                    <span>ছবি</span>
+                  </button>
+                </div>
+              </div>
+
+              ${custTxDraft.imageData ? `
+                <div class="p-2.5 rounded-xl border border-[#edd8de] bg-[#fff8fa] flex items-center justify-between gap-2.5">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <img src="${custTxDraft.imageData}" alt="সংযুক্ত ছবি" class="w-14 h-14 rounded-lg object-cover border border-[#e2d5d9] shrink-0" />
+                    <div class="min-w-0">
+                      <div class="text-xs font-bold text-[#231d20]">মেমো / রসিদ ছবি সংযুক্ত</div>
+                      <div class="text-[11px] text-[#158055]">নিশ্চিত করলে খাতায় ও ক্লাউডে সেভ হবে</div>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onclick="removeCustTxPhoto()"
+                    title="ছবি বাদ দিন"
+                    class="w-7 h-7 rounded-full bg-[#fce6eb] text-[#c83747] font-bold text-xs flex items-center justify-center shrink-0 cursor-pointer"
+                  >✕</button>
+                </div>
+              ` : ''}
+
+              <button
+                type="submit"
+                class="w-full py-3.5 rounded-xl bg-[#d8647c] hover:bg-[#c44d66] active:scale-[0.99] text-white font-bold text-base shadow-sm cursor-pointer transition"
+              >নিশ্চিত করুন</button>
+            </form>
+          ` : `
+            <div class="p-3 bg-[#f5eff1] space-y-2.5">
+              <div class="ledger-cols py-2 px-2.5 rounded-t-xl bg-[#fce6eb] text-xs font-bold text-[#a93750]">
+                <div>তারিখ / বিবরণ</div>
+                <div class="text-right">বিক্রি / দিলাম</div>
+                <div class="text-right">জমা / পেলাম</div>
+                <div class="text-right">ব্যালেন্স</div>
+              </div>
+              <div class="border border-t-0 border-[#eae0e3] rounded-b-xl overflow-hidden -mt-2.5">${historyRowsHtml}</div>
+              <div class="ledger-cols py-2.5 px-2.5 rounded-xl bg-white border border-[#eae0e3] text-xs font-bold">
+                <div>মোট হিসাব</div>
+                <div class="text-right text-[#c83747]">${toBn(sumGive)}</div>
+                <div class="text-right text-[#158055]">${toBn(sumTake)}</div>
+                <div class="text-right text-[#231d20]">${fmtTk(cust.balance)}</div>
+              </div>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    // Suppliers Management
+    let supFormState = {
+      kind: 'ব্যক্তি',
+      name: '',
+      phone: '',
+      tab: 'জের',
+      date: nowInputVal(),
+      direction: 'পাবো',
+      amount: '',
+      note: '',
+      address: ''
+    };
+
+    function buildSuppliersSubView() {
+      const savedHtml = appState.suppliers.map(s => `
+        <div class="bg-white rounded-2xl border border-[#eae0e3] p-3 flex items-start justify-between gap-2 shadow-sm">
+          <div>
+            <div class="font-bold text-sm text-[#231d20]">${esc(s.name)} <span class="px-2 py-0.5 rounded-full text-[10px] bg-[#fce6eb] text-[#a93750]">${esc(s.kind)}</span></div>
+            <div class="text-xs text-[#766a70]">📞 ${esc(s.phone || 'নম্বর নেই')} • ${esc(fmtDateTimeBn(s.date))}</div>
+            ${s.note ? `<div class="text-xs text-[#766a70] mt-0.5">📝 ${esc(s.note)}</div>` : ''}
+            ${s.address ? `<div class="text-xs text-[#766a70] mt-0.5">📍 ${esc(s.address)}</div>` : ''}
+          </div>
+          <div class="text-right">
+            <div class="text-[11px] text-[#766a70]">${esc(s.direction)}</div>
+            <div class="font-bold text-sm ${s.direction === 'দেবো' ? 'text-[#c83747]' : 'text-[#158055]'}">${fmtTk(s.amount)}</div>
+          </div>
+        </div>
+      `).join('');
+
+      return `
+        <form onsubmit="submitSupplierForm(event)" class="bg-white rounded-2xl border border-[#eae0e3] p-3.5 space-y-3 mb-3 shadow-sm">
+          <div class="flex items-center gap-5">
+            <label class="inline-flex items-center gap-1.5 text-sm font-semibold cursor-pointer">
+              <input type="radio" name="supKindOpt" value="ব্যক্তি" ${supFormState.kind === 'ব্যক্তি' ? 'checked' : ''} onchange="supFormState.kind=this.value" />
+              <span>ব্যক্তি</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 text-sm font-semibold cursor-pointer">
+              <input type="radio" name="supKindOpt" value="কোম্পানি" ${supFormState.kind === 'কোম্পানি' ? 'checked' : ''} onchange="supFormState.kind=this.value" />
+              <span>কোম্পানি</span>
+            </label>
+          </div>
+
+          <div class="flex gap-2">
+            <input type="text" required placeholder="সাপ্লায়ারের নাম" value="${esc(supFormState.name)}" oninput="supFormState.name=this.value" class="w-full px-3 py-2 rounded-xl border border-[#e2d5d9] text-sm" />
+            <button type="button" onclick="chooseContactAutoFill(({name,phone,address})=>{ if(name) supFormState.name=name; if(phone) supFormState.phone=phone; if(address) supFormState.address=address; renderSubViewContent(); })" class="px-3 py-2 rounded-xl bg-[#fce6eb] text-[#a93750] text-xs font-bold shrink-0 cursor-pointer">📇</button>
+          </div>
+
+          <input type="tel" placeholder="মোবাইল নাম্বার" value="${esc(supFormState.phone)}" oninput="supFormState.phone=this.value" class="w-full px-3 py-2 rounded-xl border border-[#e2d5d9] text-sm" />
+
+          <div class="grid grid-cols-2 gap-1 bg-[#f1ecee] p-1 rounded-xl">
+            <button type="button" onclick="supFormState.tab='জের';renderSubViewContent()" class="py-1.5 rounded-lg text-xs font-bold cursor-pointer ${supFormState.tab === 'জের' ? 'bg-white text-[#a93750] shadow-sm' : 'text-[#766a70]'}">জের</button>
+            <button type="button" onclick="supFormState.tab='অন্যান্য তথ্য';renderSubViewContent()" class="py-1.5 rounded-lg text-xs font-bold cursor-pointer ${supFormState.tab === 'অন্যান্য তথ্য' ? 'bg-white text-[#a93750] shadow-sm' : 'text-[#766a70]'}">অন্যান্য তথ্য</button>
+          </div>
+
+          ${supFormState.tab === 'জের' ? `
+            <input type="datetime-local" value="${esc(supFormState.date)}" onchange="supFormState.date=this.value" class="w-full px-3 py-2 rounded-xl border border-[#e2d5d9] text-sm" />
+            <div class="grid grid-cols-2 gap-2">
+              <div class="grid grid-cols-2 gap-1.5">
+                <button type="button" onclick="supFormState.direction='পাবো';renderSubViewContent()" class="py-2 rounded-xl text-xs font-bold border cursor-pointer ${supFormState.direction === 'পাবো' ? 'bg-[#e6f7ef] text-[#158055] border-[#158055]' : 'bg-white border-[#e2d5d9]'}">পাবো</button>
+                <button type="button" onclick="supFormState.direction='দেবো';renderSubViewContent()" class="py-2 rounded-xl text-xs font-bold border cursor-pointer ${supFormState.direction === 'দেবো' ? 'bg-[#fce6eb] text-[#c83747] border-[#c83747]' : 'bg-white border-[#e2d5d9]'}">দেবো</button>
+              </div>
+              <input type="number" min="0" step="any" placeholder="টাকার পরিমাণ" value="${esc(supFormState.amount)}" oninput="supFormState.amount=this.value" class="w-full px-3 py-2 rounded-xl border border-[#e2d5d9] text-sm" />
+            </div>
+            <textarea rows="2" placeholder="বিবরণ" oninput="supFormState.note=this.value" class="w-full px-3 py-2 rounded-xl border border-[#e2d5d9] text-sm">${esc(supFormState.note)}</textarea>
+          ` : `
+            <textarea rows="2" placeholder="ঠিকানা বা অন্যান্য তথ্য লিখুন" oninput="supFormState.address=this.value" class="w-full px-3 py-2 rounded-xl border border-[#e2d5d9] text-sm">${esc(supFormState.address)}</textarea>
+          `}
+
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-[#d8647c] text-white font-bold text-sm cursor-pointer">সংরক্ষণ</button>
+        </form>
+        <div class="space-y-2">${savedHtml}</div>
+      `;
+    }
+
+    function submitSupplierForm(e) {
+      e.preventDefault();
+      if (!supFormState.name.trim()) return;
+      appState.suppliers.unshift({
+        id: 's_' + Date.now(),
+        kind: supFormState.kind,
+        name: supFormState.name.trim(),
+        phone: supFormState.phone.trim(),
+        tab: supFormState.tab,
+        date: supFormState.date || nowInputVal(),
+        direction: supFormState.direction,
+        amount: Number(supFormState.amount || 0),
+        note: supFormState.note.trim(),
+        address: supFormState.address.trim()
+      });
+      supFormState = { kind: 'ব্যক্তি', name: '', phone: '', tab: 'জের', date: nowInputVal(), direction: 'পাবো', amount: '', note: '', address: '' };
+      persistState();
+      renderSubViewContent();
+      toast('সাপ্লায়ার সংরক্ষণ করা হয়েছে');
+    }
+
+    // Products Management
+    function buildProductsSubView() {
+      const cards = appState.products.map(p => `
+        <div class="bg-white rounded-2xl border border-[#eae0e3] p-3.5 shadow-sm">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="font-bold text-sm text-[#231d20]">${esc(p.name)}</div>
+              <div class="text-xs text-[#766a70]">${esc(p.category || 'সাধারণ')} • ${esc(p.brand || 'ব্র্যান্ড')} • স্টক: <strong>${toBn(p.stock)}</strong> ${esc(p.unit || 'পিস')}</div>
+            </div>
+            <div class="text-right">
+              <div class="text-[11px] text-[#766a70]">ক্রয়: ${fmtTk(p.buyPrice)}</div>
+              <div class="font-bold text-sm text-[#158055]">বিক্রয়: ${fmtTk(p.sellPrice)}</div>
+            </div>
+          </div>
+          ${p.description ? `<div class="mt-2 px-2.5 py-1.5 rounded-lg bg-[#fff5f7] border-l-2 border-[#d8647c] text-xs text-[#231d20]"><strong>পণ্যের বিবরণ:</strong> ${esc(p.description)}</div>` : ''}
+          <div class="mt-2.5">
+            <button type="button" onclick="openProductModal('${p.id}')" class="px-3 py-1 rounded-lg bg-[#fce6eb] text-[#a93750] text-xs font-bold cursor-pointer">✏️ এডিট ও বিবরণ</button>
+          </div>
+        </div>
+      `).join('');
+
+      return `<div class="space-y-2.5">${cards}</div>`;
+    }
+
+    function openProductModal(prodId) {
+      const existing = prodId ? appState.products.find(p => p.id === prodId) : null;
+      const p = existing || { name: '', category: '', brand: '', unit: 'পিস', stock: 10, buyPrice: 0, sellPrice: 0, description: '' };
+
+      openModalSheet(existing ? 'পণ্য ও বিবরণ এডিট করুন' : 'নতুন পণ্য যোগ করুন', `
+        <form onsubmit="submitProductModal(event, '${existing ? existing.id : ''}')" class="space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-[#766a70] mb-1">পণ্যের নাম *</label>
+            <input type="text" id="pNameIn" required value="${esc(p.name)}" placeholder="যেমন: ফাইবারের বালিশ" class="w-full px-3 py-2 rounded-xl border border-[#e2d5d9] text-sm" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-bold text-[#766a70] mb-1">ক্যাটাগরি</label>
+              <input type="text" id="pCatIn" value="${esc(p.category)}" placeholder="বেডিং" class="w-full px-3 py-2 rounded-xl border border-[#e2d5d9] text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-[#766a70] mb-1">ব্র্যান্ড</label>
+              <input type="text" id="pBrandIn" value="${esc(p.brand)}" placeholder="ড্রাগন হোম" class="w-full px-3 py-2 rounded-xl border border-[#e2d5d9] text-sm" />
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block text-xs font-bold text-[#766a70] mb-1">ইউনিট</label>
+              <input type="text" id="pUnitIn" value="${esc(p.unit || 'পিস')}" class="w-full px-3 py-2 rounded-xl border border-[#e2d5d9] text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-[#766a70] mb-1">স্টক</label>
+              <input type="number" id="pStockIn" min="0" step="any" value="${Number(p.stock || 0)}" class="w-full px-3 py-2 rounded-xl border border-[#e2d5d9] text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-[#766a70] mb-1">ক্রয় মূল্য (৳)</label>
+              <input type="number" id="pBuyIn" min="0" step="any" value="${Number(p.buyPrice || 0)}" class="w-full px-3 py-2 rounded-xl border border-[#e2d5d9] text-sm" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#766a70] mb-1">বিক্রয় মূল্য (৳)</label>
+            <input type="number" id="pSellIn" min="0" step="any" value="${Number(p.sellPrice || 0)}" class="w-full px-3 py-2 rounded-xl border border-[#e2d5d9] text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#766a70] mb-1">পণ্যের বিবরণ</label>
+            <textarea id="pDescIn" rows="3" placeholder="পণ্যের সাইজ, কাপড়/তুলার ধরন, ওজন বা অন্যান্য বিবরণ লিখুন" class="w-full px-3 py-2 rounded-xl border border-[#e2d5d9] text-sm">${esc(p.description || '')}</textarea>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-[#d8647c] text-white font-bold text-sm cursor-pointer">পণ্য সংরক্ষণ করুন</button>
+        </form>
+      `);
+    }
+
+    function submitProductModal(e, editId) {
+      e.preventDefault();
+      const data = {
+        name: document.getElementById('pNameIn').value.trim(),
+        category: document.getElementById('pCatIn').value.trim(),
+        brand: document.getElementById('pBrandIn').value.trim(),
+        unit: document.getElementById('pUnitIn').value.trim() || 'পিস',
+        stock: Number(document.getElementById('pStockIn').value || 0),
+        buyPrice: Number(document.getElementById('pBuyIn').value || 0),
+        sellPrice: Number(document.getElementById('pSellIn').value || 0),
+        description: document.getElementById('pDescIn').value.trim()
+      };
+      if (!data.name) return;
+
+      if (editId) {
+        const i = appState.products.findIndex(item => item.id === editId);
+        if (i > -1) appState.products[i] = { ...appState.products[i], ...data };
+        toast('পণ্য ও বিবরণ আপডেট হয়েছে');
+      } else {
+        appState.products.unshift({ id: 'p_' + Date.now(), ...data });
+        toast('নতুন পণ্য যোগ হয়েছে');
+      }
+
+      persistState();
+      closeModalSheet();
+      if (currentSubView === 'products') renderSubViewContent();
+    }
+
+    // New Sale & Billing (Matches screenshot 222336.jpg)
+    function buildNewSaleSubView() {
+      const draft = appState.saleDraft;
+      const totalItemDiscount = draft.items.reduce((s, it) => s + Number(it.itemDiscount || 0), 0);
+      const subtotal = draft.items.reduce((s, it) => s + Number(it.total || 0), 0);
+      const effectiveDiscount = Number(draft.discount || 0) > 0 ? Number(draft.discount || 0) : totalItemDiscount;
+      const net = Math.max(0, subtotal - effectiveDiscount);
+      const paid = Number(draft.paid || 0);
+      const due = Math.max(0, net - paid);
+
+      const selectedCust = draft.customerId
+        ? appState.customers.find(c => c.id === draft.customerId)
+        : null;
+
+      const customerLabel = selectedCust
+        ? `${selectedCust.name}${selectedCust.phone ? ' • ' + toBn(selectedCust.phone) : ''}`
+        : 'গ্রাহক নির্বাচন করুন (ঐচ্ছিক)';
+
+      const rowsHtml = draft.items.length
+        ? draft.items.map((it, idx) => {
+            const sellPrice = Number(it.sellPrice ?? it.price ?? 0);
+            const unitPrice = Number(it.price ?? sellPrice);
+            const qty = Number(it.qty || 1);
+            const lineTotal = unitPrice * qty;
+            const descShort = it.description ? ` (${esc(it.description)})` : '';
+
+            return `
+              <tr>
+                <td class="text-center w-9">
+                  <button
+                    type="button"
+                    onclick="deleteSaleDraftRow(${idx})"
+                    title="পণ্য মুছুন"
+                    class="text-[#df6d82] hover:text-[#b83b53] inline-flex items-center justify-center p-1 cursor-pointer"
+                  >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="3 6 5 6 21 6" />
+                      <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                      <path d="M10 11v6" />
+                      <path d="M14 11v6" />
+                      <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+                    </svg>
+                  </button>
+                </td>
+                <td class="font-bold text-[#231d20] leading-snug">
+                  <div>${esc(it.name)}</div>
+                  ${descShort ? `<div class="text-[11.5px] font-semibold text-[#5a5054] truncate max-w-[115px]">${descShort}</div>` : ''}
+                </td>
+                <td class="text-center text-[#3a3236] font-medium">${toBn(sellPrice)}</td>
+                <td class="text-center">
+                  <input
+                    type="number"
+                    min="0"
+                    step="any"
+                    value="${unitPrice}"
+                    oninput="updateSaleDraftLine(${idx}, 'price', this.value)"
+                    class="w-14 text-center py-1 px-1 rounded-md border border-transparent hover:border-[#e2d5d9] focus:border-[#d8647c] focus:bg-[#fff8fa] outline-none text-xs font-medium text-[#231d20]"
+                  />
+                </td>
+                <td class="text-center bg-[#f4f4f5] font-semibold text-[#231d20]">
+                  <input
+                    type="number"
+                    min="1"
+                    step="any"
+                    value="${qty}"
+                    oninput="updateSaleDraftLine(${idx}, 'qty', this.value)"
+                    class="w-11 text-center py-1 px-1 rounded-md bg-transparent focus:bg-white border border-transparent focus:border-[#d8647c] outline-none text-xs font-bold text-[#231d20]"
+                  />
+                </td>
+                <td class="text-right font-bold text-[#231d20] pr-1">${toBn(lineTotal)}</td>
+              </tr>
+            `;
+          }).join('')
+        : `<tr><td colspan="6" class="py-5 text-center text-xs text-[#766a70]">"⊕ নতুন পণ্য" বাটনে ক্লিক করে পণ্য যুক্ত করুন</td></tr>`;
+
+      return `
+        <div class="bg-[#f8f5f6] rounded-2xl border border-[#eae0e3] p-3 space-y-3">
+          <div>
+            <label class="block text-sm font-semibold text-[#231d20] mb-1.5">তারিখ</label>
+            <input
+              type="datetime-local"
+              value="${esc(draft.date)}"
+              onchange="appState.saleDraft.date=this.value;persistState();renderSubViewContent()"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-[#dcd3d6] bg-white text-sm font-medium text-[#231d20] outline-none focus:border-[#d8647c]"
+            />
+          </div>
+
+          <button
+            type="button"
+            onclick="openSaleCustomerPicker()"
+            class="w-full px-3.5 py-3 rounded-xl border border-[#dcd3d6] bg-white flex items-center justify-between gap-2 text-left cursor-pointer hover:bg-[#fffafb] active:scale-[0.99] transition"
+          >
+            <span class="text-sm truncate ${selectedCust ? 'font-bold text-[#231d20]' : 'text-[#8c8287]'}">${esc(customerLabel)}</span>
+            <span class="text-[#766a70] text-lg font-bold shrink-0">›</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="openSaleItemModal()"
+            class="w-full py-2.5 rounded-xl border border-[#dcd3d6] bg-white hover:bg-[#fff7f9] text-[#c44d66] font-bold text-sm flex items-center justify-center gap-2 cursor-pointer transition"
+          >
+            <span class="text-base leading-none">⊕</span>
+            <span>নতুন পণ্য</span>
+          </button>
+
+          <div class="rounded-xl border border-[#ece4e6] bg-white overflow-hidden">
+            <table class="sale-pos-table">
+              <thead>
+                <tr>
+                  <th class="w-9">
+                    <span class="inline-flex justify-center text-[#9b8c91]">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="3 6 5 6 21 6" />
+                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                        <path d="M10 11v6" />
+                        <path d="M14 11v6" />
+                      </svg>
+                    </span>
+                  </th>
+                  <th>পণ্য</th>
+                  <th>বিক্রয়মূল্য</th>
+                  <th>মূল্য</th>
+                  <th>পরি:</th>
+                  <th class="text-right pr-2">মোট</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+
+            <div class="sale-pos-summary-row">
+              <span class="text-sm font-bold text-[#231d20]">সর্বমোট (${toBn(draft.items.length)} টি পণ্য)</span>
+              <span class="text-sm font-bold text-[#231d20]">৳${toBn(subtotal)}</span>
+            </div>
+
+            <div class="sale-pos-summary-row">
+              <span class="text-sm font-semibold text-[#231d20]">
+                ডিসকাউন্ট <span class="text-[#c83747] font-bold">পণ্যের উপর: ৳${toBn(effectiveDiscount)}</span>
+              </span>
+              <input
+                type="number"
+                min="0"
+                step="any"
+                value="${Number(draft.discount || 0)}"
+                oninput="appState.saleDraft.discount=Number(this.value||0);persistState();renderSubViewContent()"
+                aria-label="ডিসকাউন্ট"
+                class="w-20 text-right px-2 py-1 rounded-lg border border-[#e5dce0] text-sm font-semibold text-[#231d20] outline-none focus:border-[#d8647c]"
+              />
+            </div>
+
+            <div class="sale-pos-summary-row">
+              <span class="text-sm font-semibold text-[#231d20]">পরিশোধ</span>
+              <input
+                type="number"
+                min="0"
+                step="any"
+                value="${paid}"
+                oninput="appState.saleDraft.paid=Number(this.value||0);persistState();renderSubViewContent()"
+                aria-label="পরিশোধ"
+                class="w-24 text-right px-2 py-1 rounded-lg border border-transparent hover:border-[#e5dce0] focus:border-[#d8647c] text-sm font-bold text-[#231d20] outline-none"
+              />
+            </div>
+
+            <div class="sale-pos-summary-row border-b-0">
+              <span class="text-sm font-bold text-[#c44d66]">বকেয়া</span>
+              <span class="text-sm font-bold text-[#c44d66]">৳${toBn(due)}</span>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onclick="finalizeSaleBill()"
+            class="w-full py-3.5 rounded-xl bg-[#d8647c] hover:bg-[#c44d66] active:scale-[0.99] text-white font-bold text-base shadow-sm cursor-pointer transition"
+          >
+            নিশ্চিত করুন
+          </button>
+        </div>
+      `;
+    }
+
+    function openSaleCustomerPicker() {
+      const custButtons = appState.customers.map(c => `
+        <button
+          type="button"
+          onclick="selectSaleCustomer('${c.id}')"
+          class="w-full p-3 rounded-xl border border-[#eae0e3] bg-[#fffafb] hover:bg-[#fce6eb] flex items-center justify-between gap-2 text-left cursor-pointer"
+        >
+          <div>
+            <div class="font-bold text-sm text-[#231d20]">${esc(c.name)}</div>
+            <div class="text-xs text-[#766a70]">📞 ${esc(c.phone ? toBn(c.phone) : 'নম্বর নেই')} • বাকি: ${fmtTk(c.balance)}</div>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg bg-[#fce6eb] text-[#a93750] text-xs font-bold">বাছাই</span>
+        </button>
+      `).join('');
+
+      openModalSheet('গ্রাহক নির্বাচন করুন', `
+        <div class="space-y-2.5">
+          <button
+            type="button"
+            onclick="addSaleCustomerFromContacts(); closeModalSheet();"
+            class="w-full py-2.5 px-3 rounded-xl bg-[#d8647c] text-white text-sm font-bold flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <span>📇</span>
+            <span>ফোনের কন্টাক্ট থেকে নাম ও নম্বর অটো-ফিল করুন</span>
+          </button>
+          <button
+            type="button"
+            onclick="selectSaleCustomer('')"
+            class="w-full p-2.5 rounded-xl border border-[#eae0e3] bg-white text-xs font-bold text-[#766a70] text-center cursor-pointer"
+          >
+            -- নগদ / সাধারণ ক্রেতা (ঐচ্ছিক) --
+          </button>
+          <div class="space-y-2 max-h-60 overflow-y-auto">${custButtons}</div>
+        </div>
+      `);
+    }
+
+    function selectSaleCustomer(custId) {
+      appState.saleDraft.customerId = custId || '';
+      persistState();
+      closeModalSheet();
+      renderSubViewContent();
+    }
+
+    function updateSaleDraftLine(idx, field, val) {
+      const row = appState.saleDraft.items[idx];
+      if (!row) return;
+      if (field === 'qty') {
+        row.qty = Math.max(1, Number(val || 1));
+      } else if (field === 'price') {
+        row.price = Math.max(0, Number(val || 0));
+      }
+      row.total = Number(row.price || 0) * Number(row.qty || 1);
+      persistState();
+      renderSubViewContent();
+    }
+
+    function addSaleCustomerFromContacts() {
+      chooseContactAutoFill(({ name, phone, address }) => {
+        const cleanName = String(name || '').trim();
+        const cleanPhone = extractPhoneDigits(phone || '');
+        const cleanAddr = String(address || '').trim();
+
+        if (!cleanName && !cleanPhone) {
+          toast('কন্টাক্ট থেকে নাম বা নম্বর পাওয়া যায়নি');
+          return;
+        }
+
+        const normDigits = cleanPhone.replace(/[^\d]/g, '');
+        let matched = appState.customers.find(c =>
+          (normDigits && c.phone && c.phone.replace(/[^\d]/g, '') === normDigits) ||
+          (cleanName && c.name.trim() === cleanName)
+        );
+
+        if (!matched) {
+          matched = {
+            id: 'c_' + Date.now(),
+            name: cleanName || cleanPhone,
+            phone: cleanPhone,
+            address: cleanAddr,
+            tag: 'গ্রাহ:',
+            lastTime: fmtDateTimeBn(nowInputVal()),
+            lastSale: 'বিক্রয় ৳০',
+            balance: 0,
+            ledger: []
+          };
+          appState.customers.unshift(matched);
+        } else {
+          if (cleanName) matched.name = cleanName;
+          if (cleanPhone) matched.phone = cleanPhone;
+          if (cleanAddr && !matched.address) matched.address = cleanAddr;
+        }
+
+        appState.saleDraft.customerId = matched.id;
+        persistState();
+        renderSubViewContent();
+        toast(`${matched.name}${matched.phone ? ' (' + toBn(matched.phone) + ')' : ''} অটো-ফিল ও সিলেক্ট হয়েছে`);
+      });
+    }
+
+    function openSaleItemModal() {
+      const opts = appState.products.map(p =>
+        `<option value="${p.id}" data-price="${p.sellPrice}">${esc(p.name)} — ${fmtTk(p.sellPrice)} (স্টক: ${toBn(p.stock)})</option>`
+      ).join('');
+      const initPrice = appState.products[0]?.sellPrice || 0;
+
+      openModalSheet('বিলে পণ্য যোগ করুন', `
+        <form onsubmit="submitSaleItemModal(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-[#766a70] mb-1">পণ্য নির্বাচন করুন</label>
+            <select id="slProdSel" onchange="document.getElementById('slPriceIn').value=this.options[this.selectedIndex].dataset.price||0" class="w-full px-3 py-2 rounded-xl border border-[#e2d5d9] text-sm">${opts}</select>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-bold text-[#766a70] mb-1">বিক্রয়মূল্য (৳)</label>
+              <input type="number" id="slPriceIn" min="0" step="any" value="${initPrice}" required class="w-full px-3 py-2 rounded-xl border border-[#e2d5d9] text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-[#766a70] mb-1">পরিমাণ</label>
+              <input type="number" id="slQtyIn" min="1" step="any" value="1" required class="w-full px-3 py-2 rounded-xl border border-[#e2d5d9] text-sm" />
+            </div>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-[#d8647c] text-white font-bold text-sm cursor-pointer">বিলে যুক্ত করুন</button>
+        </form>
+      `);
+    }
+
+    function submitSaleItemModal(e) {
+      e.preventDefault();
+      const prod = appState.products.find(p => p.id === document.getElementById('slProdSel').value);
+      const price = Number(document.getElementById('slPriceIn').value || 0);
+      const qty = Number(document.getElementById('slQtyIn').value || 1);
+      if (!prod || qty <= 0) return;
+
+      const sellPrice = Number(prod.sellPrice ?? price);
+      appState.saleDraft.items.push({
+        productId: prod.id,
+        name: prod.name,
+        description: prod.description || '',
+        sellPrice,
+        price,
+        qty,
+        total: price * qty
+      });
+      persistState();
+      closeModalSheet();
+      renderSubViewContent();
+    }
+
+    function deleteSaleDraftRow(idx) {
+      appState.saleDraft.items.splice(idx, 1);
+      persistState();
+      renderSubViewContent();
+    }
+
+    function finalizeSaleBill() {
+      const draft = appState.saleDraft;
+      if (!draft.items.length) {
+        toast('আগে অন্তত একটি পণ্য যুক্ত করুন');
+        return;
+      }
+      const subtotal = draft.items.reduce((s, it) => s + Number(it.total || 0), 0);
+      const totalItemDiscount = draft.items.reduce((s, it) => s + Number(it.itemDiscount || 0), 0);
+      const effectiveDiscount = Number(draft.discount || 0) > 0 ? Number(draft.discount || 0) : totalItemDiscount;
+      const net = Math.max(0, subtotal - effectiveDiscount);
+      const paid = Number(draft.paid || 0);
+      const due = Math.max(0, net - paid);
+
+      draft.items.forEach(it => {
+        const p = appState.products.find(pr => pr.id === it.productId);
+        if (p) p.stock = Math.max(0, Number(p.stock || 0) - Number(it.qty || 0));
+      });
+
+      let custName = 'নগদ ক্রেতা';
+      if (draft.customerId) {
+        const cust = appState.customers.find(c => c.id === draft.customerId);
+        if (cust) {
+          custName = cust.name;
+          cust.balance = Number(cust.balance || 0) + due;
+          cust.lastTime = fmtDateTimeBn(draft.date || nowInputVal());
+          cust.lastSale = `বিক্রয় ${fmtTk(net)}`;
+          cust.ledger = cust.ledger || [];
+          cust.ledger.unshift({
+            id: 'l_' + Date.now(),
+            date: draft.date || nowInputVal(),
+            type: 'বিক্রয়',
+            note: draft.items.map(i => `${i.name} (${toBn(i.qty)})`).join(', '),
+            give: net,
+            take: paid,
+            balance: cust.balance,
+            imageData: ''
+          });
+        }
+      }
+
+      appState.sales.unshift({
+        id: 'sl_' + Date.now(),
+        date: draft.date || nowInputVal(),
+        customerId: draft.customerId || '',
+        customerName: custName,
+        type: due > 0 ? 'বাকি বিক্রি' : 'নগদ বিক্রি',
+        items: [...draft.items],
+        subtotal,
+        discount: effectiveDiscount,
+        paid,
+        due
+      });
+
+      appState.saleDraft = { date: nowInputVal(), customerId: '', items: [], discount: 0, paid: 0 };
+      persistState();
+      renderSubViewContent();
+      toast('বিক্রয় বিল সম্পন্ন হয়েছে');
+    }
+
+    // Orders & Delivered Orders
+    function buildOrdersSubView(mode) {
+      const isDelivered = mode === 'delivered';
+      const rows = appState.orders.filter(o => isDelivered ? o.status === 'delivered' : o.status !== 'delivered');
+
+      const cards = rows.map(o => {
+        const itemsText = (o.items || []).map(i => `${esc(i.name)} × ${toBn(i.qty)}`).join(', ');
+        return `
+          <div class="bg-white rounded-2xl border border-[#eae0e3] p-3.5 shadow-sm">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="font-bold text-sm text-[#231d20]">${esc(o.customerName)}</div>
+                <div class="text-xs text-[#766a70]">📞 ${esc(o.phone || 'ঐচ্ছিক')} • 📍 ${esc(o.address)}</div>
+                <div class="text-xs text-[#766a70]">🗓️ সম্ভাব্য ডেলিভারি: <strong>${esc(o.deliveryDate || '')}</strong></div>
+                ${o.deliveredAt ? `<div class="text-xs text-[#158055] font-semibold">✅ ডেলিভারি সম্পন্ন: ${esc(fmtDateTimeBn(o.deliveredAt))}</div>` : ''}
+              </div>
+              <div class="text-right">
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${o.status === 'delivered' ? 'bg-[#e6f7ef] text-[#158055]' : 'bg-[#fff5e5] text-[#c97a16]'}">${o.status === 'delivered' ? 'ডেলিভারি সফল' : 'পেন্ডিং'}</span>
+                <div class="font-bold text-sm mt-1">${fmtTk(o.totalAmount)}</div>
+              </div>
+            </div>
+            <div class="mt-2 px-2.5 py-1.5 rounded-lg bg-[#fff5f7] text-xs"><strong>পণ্য:</strong> ${itemsText}</div>
+            <div class="mt-2.5 flex gap-2">
+              ${o.status !== 'delivered'
+                ? `<button type="button" onclick="completeOrderDelivery('${o.id}')" class="px-3 py-1.5 rounded-xl bg-[#e6f7ef] text-[#158055] border border-[#bce4dd] text-xs font-bold cursor-pointer">✅ ডেলিভারি সম্পন্ন</button>`
+                : `<button type="button" onclick="openSubView('monthlyOrder')" class="px-3 py-1.5 rounded-xl bg-[#fce6eb] text-[#a93750] text-xs font-bold cursor-pointer">📅 মাসিক অর্ডার রিপোর্টে দেখুন</button>`
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `<div class="space-y-2.5">${cards || `<div class="bg-white p-6 rounded-2xl text-center text-xs text-[#766a70] border border-[#eae0e3]">${isDelivered ? 'এখনো কোনো ডেলিভারি সফল হয়নি' : 'কোনো পেন্ডিং অর্ডার নেই'}</div>`}</div>`;
+    }
+
+    function openNewOrderModal() {
+      if (!appState.orderDraft.length) {
+        appState.orderDraft = [{ productId: appState.products[0]?.id || '', qty: 1 }];
+      }
+      renderNewOrderModalBody();
+      document.getElementById('modalHeading').textContent = 'নতুন অর্ডার যুক্ত করুন';
+      document.getElementById('modalLayer').classList.add('open');
+    }
+
+    function renderNewOrderModalBody() {
+      const itemCards = appState.orderDraft.map((row, idx) => {
+        const opts = appState.products.map(p =>
+          `<option value="${p.id}" ${row.productId === p.id ? 'selected' : ''}>${esc(p.name)} — ${fmtTk(p.sellPrice)} (স্টক: ${toBn(p.stock)})</option>`
+        ).join('');
+
+        return `
+          <div class="p-2.5 rounded-xl bg-[#fff5f7] border border-[#f0dbe0] space-y-2">
+            <div>
+              <label class="block text-xs font-bold text-[#766a70] mb-1">পণ্য নির্বাচন করুন *</label>
+              <select onchange="updateOrderDraft(${idx},'productId',this.value)" class="w-full px-3 py-2 rounded-xl border border-[#e2d5d9] bg-white text-sm">${opts}</select>
+            </div>
+            <div class="flex items-end gap-2">
+              <div class="flex-1">
+                <label class="block text-xs font-bold text-[#766a70] mb-1">পরিমাণ *</label>
+                <input type="number" min="1" step="any" value="${Number(row.qty || 1)}" oninput="updateOrderDraft(${idx},'qty',this.value)" class="w-full px-3 py-2 rounded-xl border border-[#e2d5d9] bg-white text-sm" />
+              </div>
+              ${appState.orderDraft.length > 1
+                ? `<button type="button" onclick="removeOrderDraft(${idx})" class="px-3 py-2 rounded-xl bg-[#f1ecee] text-xs font-bold text-[#c83747] cursor-pointer">মুছুন</button>`
+                : ''
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const totalEst = appState.orderDraft.reduce((s, r) => {
+        const p = appState.products.find(pr => pr.id === r.productId);
+        return s + Number(p ? p.sellPrice : 0) * Number(r.qty || 0);
+      }, 0);
+
+      document.getElementById('modalContent').innerHTML = `
+        <form onsubmit="submitNewOrderModal(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-[#766a70] mb-1">কাস্টমারের নাম *</label>
+            <div class="flex gap-2">
+              <input type="text" id="oNameIn" required value="${esc(window._oName || '')}" oninput="window._oName=this.value" placeholder="যেমন: মো. জাহিদুল ইসলাম" class="w-full px-3 py-2 rounded-xl border border-[#e2d5d9] text-sm" />
+              <button type="button" onclick="chooseContactAutoFill(({name,phone,address})=>{ if(name) window._oName=name; if(phone) window._oPhone=phone; if(address) window._oAddr=address; renderNewOrderModalBody(); })" class="px-3 py-2 rounded-xl bg-[#fce6eb] text-[#a93750] text-xs font-bold shrink-0 cursor-pointer">📇 কন্টাক্ট</button>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#766a70] mb-1">ফোন নাম্বার (ঐচ্ছিক)</label>
+            <input type="tel" id="oPhoneIn" value="${esc(window._oPhone || '')}" oninput="window._oPhone=this.value" placeholder="01711-000000 (ঐচ্ছিক)" class="w-full px-3 py-2 rounded-xl border border-[#e2d5d9] text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#766a70] mb-1">ঠিকানা *</label>
+            <input type="text" id="oAddrIn" required value="${esc(window._oAddr || '')}" oninput="window._oAddr=this.value" placeholder="শিববাড়ী মোড়, খুলনা" class="w-full px-3 py-2 rounded-xl border border-[#e2d5d9] text-sm" />
+          </div>
+
+          <div class="space-y-2">${itemCards}</div>
+
+          <button type="button" onclick="addOrderDraft()" class="w-full py-2 rounded-xl bg-[#fce6eb] text-[#a93750] font-bold text-xs cursor-pointer">➕ আরও পণ্য যোগ করুন</button>
+
+          <div>
+            <label class="block text-xs font-bold text-[#766a70] mb-1">সম্ভাব্য ডেলিভারি ডেট *</label>
+            <input type="date" id="oDateIn" required value="${esc(window._oDate || dateStrFromOffset(2))}" onchange="window._oDate=this.value" class="w-full px-3 py-2 rounded-xl border border-[#e2d5d9] text-sm" />
+          </div>
+
+          <div class="p-3 rounded-xl bg-[#fff5f7] border border-[#f0dbe0] flex items-center justify-between">
+            <span class="text-xs font-bold text-[#766a70]">আনুমানিক মোট মূল্য:</span>
+            <span class="text-sm font-bold text-[#c83747]" id="oEstTotal">${fmtTk(totalEst)}</span>
+          </div>
+
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-[#d8647c] text-white text-sm font-bold cursor-pointer">অর্ডার সেভ করুন</button>
+        </form>
+      `;
+    }
+
+    function addOrderDraft() {
+      appState.orderDraft.push({ productId: appState.products[0]?.id || '', qty: 1 });
+      renderNewOrderModalBody();
+    }
+
+    function removeOrderDraft(idx) {
+      if (appState.orderDraft.length <= 1) return;
+      appState.orderDraft.splice(idx, 1);
+      renderNewOrderModalBody();
+    }
+
+    function updateOrderDraft(idx, field, val) {
+      if (!appState.orderDraft[idx]) return;
+      appState.orderDraft[idx][field] = field === 'qty' ? Math.max(1, Number(val || 1)) : val;
+      const sum = appState.orderDraft.reduce((acc, r) => {
+        const p = appState.products.find(pr => pr.id === r.productId);
+        return acc + Number(p ? p.sellPrice : 0) * Number(r.qty || 0);
+      }, 0);
+      const el = document.getElementById('oEstTotal');
+      if (el) el.textContent = fmtTk(sum);
+    }
+
+    function submitNewOrderModal(e) {
+      e.preventDefault();
+      const customerName = document.getElementById('oNameIn').value.trim();
+      const phone = document.getElementById('oPhoneIn').value.trim();
+      const address = document.getElementById('oAddrIn').value.trim();
+      const deliveryDate = document.getElementById('oDateIn').value;
+      if (!customerName || !address || !deliveryDate) return;
+
+      const items = appState.orderDraft.map(r => {
+        const p = appState.products.find(pr => pr.id === r.productId) || appState.products[0];
+        const qty = Number(r.qty || 1);
+        const price = Number(p ? p.sellPrice : 0);
+        return { productId: p ? p.id : '', name: p ? p.name : 'পণ্য', qty, price, total: qty * price };
+      });
+      const totalAmount = items.reduce((s, i) => s + i.total, 0);
+
+      appState.orders.unshift({
+        id: 'o_' + Date.now(),
+        customerName,
+        phone,
+        address,
+        deliveryDate,
+        items,
+        totalAmount,
+        status: 'pending',
+        createdAt: nowInputVal(),
+        deliveredAt: null
+      });
+
+      window._oName = '';
+      window._oPhone = '';
+      window._oAddr = '';
+      window._oDate = dateStrFromOffset(2);
+      appState.orderDraft = [{ productId: appState.products[0]?.id || '', qty: 1 }];
+
+      persistState();
+      closeModalSheet();
+      if (currentSubView === 'orders' || currentSubView === 'delivered') renderSubViewContent();
+      toast('নতুন অর্ডার সেভ হয়েছে');
+    }
+
+    function completeOrderDelivery(orderId) {
+      const ord = appState.orders.find(o => o.id === orderId);
+      if (!ord || ord.status === 'delivered') return;
+
+      ord.status = 'delivered';
+      ord.deliveredAt = nowInputVal();
+
+      (ord.items || []).forEach(it => {
+        const p = appState.products.find(pr => pr.id === it.productId);
+        if (p) p.stock = Math.max(0, Number(p.stock || 0) - Number(it.qty || 0));
+      });
+
+      persistState();
+      renderSubViewContent();
+      toast('ডেলিভারি সম্পন্ন হয়েছে — ডেলিভারি সফল ও মাসিক রিপোর্টে যুক্ত হয়েছে');
+    }
+
+    // Collection Report
+    function buildCollectionSubView() {
+      const totalCollected = appState.collections.reduce((s, c) => s + Number(c.amount || 0), 0);
+      const rowsHtml = appState.collections.map(c => `
+        <div class="bg-white rounded-2xl border border-[#eae0e3] p-3.5 shadow-sm">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="font-bold text-sm text-[#231d20]">${esc(c.customerName)}</div>
+              <div class="text-xs text-[#766a70]">🗓️ কখন: <strong>${esc(fmtDateTimeBn(c.date))}</strong></div>
+              <div class="text-xs text-[#766a70]">💳 মাধ্যম: ${esc(c.method || 'নগদ')}${c.note ? ' • 📝 ' + esc(c.note) : ''}</div>
+            </div>
+            <div class="text-right">
+              <div class="text-[11px] text-[#766a70]">জমা দিল</div>
+              <div class="font-bold text-sm text-[#158055]">${fmtTk(c.amount)}</div>
+            </div>
+          </div>
+          ${c.customerId ? `
+            <div class="mt-2">
+              <button type="button" onclick="openSubView('customerLedger', '${c.customerId}')" class="px-3 py-1 rounded-lg bg-[#fce6eb] text-[#a93750] text-xs font-bold cursor-pointer">📒 কাস্টমার খাতা দেখুন</button>
+            </div>
+          ` : ''}
+        </div>
+      `).join('');
+
+      return `
+        <div class="bg-white rounded-2xl border border-[#eae0e3] p-3 mb-3 flex items-center justify-between shadow-sm">
+          <div class="text-xs text-[#766a70]">মোট জমা আদায়: <strong class="text-[#158055]">${fmtTk(totalCollected)}</strong></div>
+          <button type="button" onclick="openCollectModal('')" class="px-3 py-1.5 rounded-xl bg-[#d8647c] text-white text-xs font-bold cursor-pointer">+ জমা নিন</button>
+        </div>
+        <div class="space-y-2.5">${rowsHtml || `<div class="bg-white p-6 rounded-2xl text-center text-xs text-[#766a70] border border-[#eae0e3]">কে, কখন, কত টাকা জমা দিল তার বিস্তারিত তালিকা এখানে দেখা যাবে</div>`}</div>
+      `;
+    }
+
+    function openCollectModal(preselectCustId) {
+      const opts = appState.customers.map(c =>
+        `<option value="${c.id}" ${preselectCustId === c.id ? 'selected' : ''}>${esc(c.name)} (বাকি: ${fmtTk(c.balance)})</option>`
+      ).join('');
+
+      openModalSheet('বাকি জমা গ্রহণ করুন', `
+        <form onsubmit="submitCollectModal(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-[#766a70] mb-1">কাস্টমার *</label>
+            <select id="colCustSel" required class="w-full px-3 py-2 rounded-xl border border-[#e2d5d9] text-sm">${opts}</select>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-bold text-[#766a70] mb-1">কত টাকা জমা দিল (৳) *</label>
+              <input type="number" id="colAmtIn" min="1" step="any" required class="w-full px-3 py-2 rounded-xl border border-[#e2d5d9] text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-[#766a70] mb-1">কখন (তারিখ ও সময়) *</label>
+              <input type="datetime-local" id="colDateIn" required value="${nowInputVal()}" class="w-full px-3 py-2 rounded-xl border border-[#e2d5d9] text-sm" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-bold text-[#766a70] mb-1">মাধ্যম</label>
+              <select id="colMethodSel" class="w-full px-3 py-2 rounded-xl border border-[#e2d5d9] text-sm">
+                <option value="নগদ">নগদ</option>
+                <option value="বিকাশ">বিকাশ</option>
+                <option value="ব্যাংক">ব্যাংক</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-[#766a70] mb-1">নোট</label>
+              <input type="text" id="colNoteIn" placeholder="কিস্তি / মেমো" class="w-full px-3 py-2 rounded-xl border border-[#e2d5d9] text-sm" />
+            </div>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-[#d8647c] text-white font-bold text-sm cursor-pointer">জমা সংরক্ষণ করুন</button>
+        </form>
+      `);
+    }
+
+    function submitCollectModal(e) {
+      e.preventDefault();
+      const cust = appState.customers.find(c => c.id === document.getElementById('colCustSel').value);
+      const amount = Number(document.getElementById('colAmtIn').value || 0);
+      const date = document.getElementById('colDateIn').value || nowInputVal();
+      const method = document.getElementById('colMethodSel').value;
+      const note = document.getElementById('colNoteIn').value.trim();
+      if (!cust || amount <= 0) return;
+
+      cust.balance = Number(cust.balance || 0) - amount;
+      cust.lastTime = fmtDateTimeBn(date);
+      cust.ledger = cust.ledger || [];
+      cust.ledger.unshift({
+        id: 'l_' + Date.now(),
+        date,
+        type: 'বাকি আদায়',
+        note: `${method}${note ? ' • ' + note : ''}`,
+        give: 0,
+        take: amount,
+        balance: cust.balance,
+        imageData: ''
+      });
+
+      appState.collections.unshift({
+        id: 'col_' + Date.now(),
+        customerId: cust.id,
+        customerName: cust.name,
+        phone: cust.phone || '',
+        amount,
+        method,
+        note,
+        date
+      });
+
+      persistState();
+      closeModalSheet();
+      if (currentSubView) renderSubViewContent();
+      toast(`${cust.name}-এর ${fmtTk(amount)} জমা রেকর্ড হয়েছে`);
+    }
+
+    // Monthly Order Report (Delivered Only)
+    let activeMonthFilter = monthKeyNow();
+
+    function buildMonthlyOrderSubView() {
+      const deliveredOnly = appState.orders.filter(o => {
+        if (o.status !== 'delivered') return false;
+        const stamp = o.deliveredAt || o.deliveryDate || o.createdAt || '';
+        return String(stamp).startsWith(activeMonthFilter);
+      });
+
+      const byCust = {};
+      let totalQty = 0;
+      let totalValue = 0;
+
+      deliveredOnly.forEach(o => {
+        const name = o.customerName || 'কাস্টমার';
+        if (!byCust[name]) {
+          byCust[name] = { name, phone: o.phone || '', orders: 0, qty: 0, amount: 0, prodCounts: {} };
+        }
+        byCust[name].orders += 1;
+        byCust[name].amount += Number(o.totalAmount || 0);
+        totalValue += Number(o.totalAmount || 0);
+
+        (o.items || []).forEach(it => {
+          const q = Number(it.qty || 0);
+          byCust[name].qty += q;
+          totalQty += q;
+          byCust[name].prodCounts[it.name] = (byCust[name].prodCounts[it.name] || 0) + q;
+        });
+      });
+
+      const list = Object.values(byCust);
+      const cardsHtml = list.length
+        ? list.map(row => {
+            const breakdown = Object.entries(row.prodCounts)
+              .map(([pName, pQty]) => `${esc(pName)}: <strong>${toBn(pQty)}</strong>`)
+              .join(' • ');
+            return `
+              <div class="bg-white rounded-2xl border border-[#eae0e3] p-3.5 shadow-sm">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="font-bold text-sm text-[#231d20]">${esc(row.name)}</div>
+                    <div class="text-xs text-[#766a70]">ডেলিভারি সম্পন্ন অর্ডার: ${toBn(row.orders)}টি${row.phone ? ' • 📞 ' + esc(row.phone) : ''}</div>
+                  </div>
+                  <div class="text-right">
+                    <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-[#e6f7ef] text-[#158055]">মোট: ${toBn(row.qty)} টি</span>
+                    <div class="text-xs font-bold text-[#231d20] mt-1">${fmtTk(row.amount)}</div>
+                  </div>
+                </div>
+                <div class="mt-2 px-2.5 py-1.5 rounded-lg bg-[#fff5f7] text-xs"><strong>পণ্যভিত্তিক হিসাব:</strong> ${breakdown}</div>
+              </div>
+            `;
+          }).join('')
+        : `<div class="bg-white p-6 rounded-2xl text-center text-xs text-[#766a70] border border-[#eae0e3]">এই মাসে এখনো কোনো অর্ডার "ডেলিভারি সম্পন্ন" হয়নি।<br/>"ডেলিভারি সম্পন্ন" প্রেস করলেই তা মাসিক রিপোর্টে গণনা হবে।</div>`;
+
+      return `
+        <div class="bg-white rounded-2xl border border-[#eae0e3] p-3 mb-3 flex items-center justify-between gap-2 shadow-sm">
+          <div class="text-xs text-[#766a70]">শুধুমাত্র <strong>ডেলিভারি সম্পন্ন</strong> অর্ডার গণনা হচ্ছে</div>
+          <input type="month" value="${esc(activeMonthFilter)}" onchange="activeMonthFilter=this.value;renderSubViewContent()" class="px-2.5 py-1 rounded-lg border border-[#e2d5d9] text-xs font-bold" />
+        </div>
+        <div class="grid grid-cols-2 gap-2 mb-3">
+          <div class="bg-white rounded-2xl border border-[#eae0e3] p-3 text-center">
+            <div class="text-[11px] font-semibold text-[#158055]">মোট ডেলিভারি পণ্য</div>
+            <div class="text-base font-bold text-[#158055] mt-0.5">${toBn(totalQty)} টি</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-[#eae0e3] p-3 text-center">
+            <div class="text-[11px] font-semibold text-[#c83747]">মোট ডেলিভারি মূল্য</div>
+            <div class="text-base font-bold text-[#c83747] mt-0.5">${fmtTk(totalValue)}</div>
+          </div>
+        </div>
+        <div class="space-y-2.5">${cardsHtml}</div>
+      `;
+    }
+
+    // Staff Attendance (Non-clickable Green/Red Calendar + No Bottom Cancel) & Salary Advance
+    let selectedStaffId = appState.staffList[0]?.id || '';
+    let selectedCalMonth = monthKeyNow();
+    let selectedAbsentDate = dateStrFromOffset(0);
+
+    function buildStaffAdvanceSubView() {
+      const staff = appState.staffList.find(s => s.id === selectedStaffId) || appState.staffList[0];
+      if (!staff) {
+        return `<div class="bg-white p-6 rounded-2xl text-center text-xs text-[#766a70]">কোনো স্টাফ নেই — উপরে "+ স্টাফ" বাটনে ক্লিক করে স্টাফ যোগ করুন</div>`;
+      }
+      selectedStaffId = staff.id;
+
+      const staffOpts = appState.staffList.map(s =>
+        `<option value="${s.id}" ${s.id === staff.id ? 'selected' : ''}>${esc(s.name)} (${esc(s.role)})</option>`
+      ).join('');
+
+      const [yrStr, moStr] = selectedCalMonth.split('-');
+      const yr = Number(yrStr);
+      const mo = Number(moStr);
+      const daysInMonth = new Date(yr, mo, 0).getDate();
+      const firstWeekday = new Date(yr, mo - 1, 1).getDay();
+
+      const staffAbsents = (appState.absentRecords || []).filter(r =>
+        r.staffId === staff.id && String(r.date).startsWith(selectedCalMonth)
+      );
+      const absentDatesSet = new Set(staffAbsents.map(r => r.date));
+
+      const dayHeaders = ['রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহঃ', 'শুক্র', 'শনি']
+        .map(d => `<div class="text-center text-[11px] font-bold text-[#766a70] pb-1">${d}</div>`)
+        .join('');
+
+      let cellsHtml = '';
+      for (let i = 0; i < firstWeekday; i++) {
+        cellsHtml += `<div></div>`;
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dStr = `${selectedCalMonth}-${String(day).padStart(2, '0')}`;
+        const isAbsent = absentDatesSet.has(dStr);
+        cellsHtml += `
+          <div class="cal-day-tile ${isAbsent ? 'absent-red' : ''}">
+            <span>${toBn(day)}</span>
+          </div>
+        `;
+      }
+
+      const absentCount = absentDatesSet.size;
+      const presentCount = Math.max(0, daysInMonth - absentCount);
+      const staffAdvList = (appState.salaryAdvances || []).filter(a => a.staffId === staff.id);
+      const totalAdv = staffAdvList.reduce((s, a) => s + Number(a.amount || 0), 0);
+      const netPayable = Number(staff.monthlySalary || 0) - totalAdv;
+
+      const advRowsHtml = staffAdvList.length
+        ? staffAdvList.map(a => `
+            <div class="flex items-center justify-between py-2 border-b border-[#f1e7ea] text-xs">
+              <div>
+                <div class="font-bold text-[#231d20]">${esc(a.note || 'বেতন অ্যাডভান্স')}</div>
+                <div class="text-[11px] text-[#766a70]">${esc(fmtDateTimeBn(a.date))}</div>
+              </div>
+              <div class="font-bold text-[#c83747]">-${fmtTk(a.amount)}</div>
+            </div>
+          `).join('')
+        : `<div class="text-xs text-[#766a70] py-2">এই স্টাফের কোনো অ্যাডভান্স রেকর্ড নেই</div>`;
+
+      return `
+        <div class="bg-white rounded-2xl border border-[#eae0e3] p-3.5 space-y-2.5 mb-3 shadow-sm">
+          <div class="flex items-center justify-between gap-2">
+            <label class="text-xs font-bold text-[#766a70]">স্টাফ নির্বাচন করুন</label>
+            <input type="month" value="${esc(selectedCalMonth)}" onchange="selectedCalMonth=this.value;renderSubViewContent()" class="px-2.5 py-1 rounded-lg border border-[#e2d5d9] text-xs font-bold" />
+          </div>
+          <select onchange="selectedStaffId=this.value;renderSubViewContent()" class="w-full px-3 py-2 rounded-xl border border-[#e2d5d9] text-sm font-bold">${staffOpts}</select>
+          <div class="flex items-center justify-between text-xs text-[#766a70]">
+            <span>📞 ${esc(staff.phone || 'নম্বর নেই')}</span>
+            <span>মাসিক বেতন: <strong class="text-[#231d20]">${fmtTk(staff.monthlySalary)}</strong></span>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-[#eae0e3] p-3.5 mb-3 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <div class="text-xs font-bold text-[#231d20]">মাসিক হাজিরা ক্যালেন্ডার (${esc(staff.name)})</div>
+            <div class="flex items-center gap-2 text-[11px] font-bold">
+              <span class="inline-flex items-center gap-1 text-[#158055]"><span class="w-2.5 h-2.5 rounded-sm bg-[#23ad68] inline-block"></span>উপস্থিত (${toBn(presentCount)})</span>
+              <span class="inline-flex items-center gap-1 text-[#c93b3b]"><span class="w-2.5 h-2.5 rounded-sm bg-[#c93b3b] inline-block"></span>অনুপস্থিত (${toBn(absentCount)})</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-7 gap-1.5 mb-1">${dayHeaders}</div>
+          <div class="cal-grid-7">${cellsHtml}</div>
+
+          <div class="mt-3 pt-3 border-t border-[#f1e7ea] flex items-center gap-2">
+            <input
+              type="date"
+              value="${esc(selectedAbsentDate)}"
+              onchange="selectedAbsentDate=this.value"
+              class="flex-1 px-3 py-2 rounded-xl border border-[#e2d5d9] text-xs font-bold text-[#231d20]"
+            />
+            <button
+              type="button"
+              onclick="markStaffAbsentOnDate()"
+              class="px-4 py-2 rounded-xl bg-[#c93b3b] text-white text-xs font-bold shadow-sm cursor-pointer shrink-0"
+            >
+              অনুপস্থিত
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-[#eae0e3] p-3.5 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <div class="font-bold text-sm text-[#231d20]">বেতন ও অ্যাডভান্স হিসাব</div>
+            <button type="button" onclick="openAddAdvanceModal('${staff.id}')" class="px-3 py-1 rounded-xl bg-[#d8647c] text-white text-xs font-bold cursor-pointer">+ অ্যাডভান্স দিন</button>
+          </div>
+          <div class="grid grid-cols-3 gap-2 mb-2.5 text-center">
+            <div class="p-2 rounded-xl bg-[#fff5f7]">
+              <div class="text-[10.5px] text-[#766a70]">মূল বেতন</div>
+              <div class="text-xs font-bold text-[#231d20]">${fmtTk(staff.monthlySalary)}</div>
+            </div>
+            <div class="p-2 rounded-xl bg-[#fce6eb]">
+              <div class="text-[10.5px] text-[#766a70]">মোট অ্যাডভান্স</div>
+              <div class="text-xs font-bold text-[#c83747]">${fmtTk(totalAdv)}</div>
+            </div>
+            <div class="p-2 rounded-xl bg-[#e6f7ef]">
+              <div class="text-[10.5px] text-[#766a70]">অবশিষ্ট প্রাপ্য</div>
+              <div class="text-xs font-bold text-[#158055]">${fmtTk(netPayable)}</div>
+            </div>
+          </div>
+          <div>${advRowsHtml}</div>
+        </div>
+      `;
+    }
+
+    function markStaffAbsentOnDate() {
+      const staff = appState.staffList.find(s => s.id === selectedStaffId);
+      if (!staff) return;
+      const targetDate = selectedAbsentDate || dateStrFromOffset(0);
+
+      appState.absentRecords = appState.absentRecords || [];
+      const exists = appState.absentRecords.some(r => r.staffId === staff.id && r.date === targetDate);
+      if (!exists) {
+        appState.absentRecords.unshift({
+          id: 'abs_' + Date.now(),
+          staffId: staff.id,
+          staffName: staff.name,
+          date: targetDate,
+          reason: 'অনুপস্থিত'
+        });
+      }
+      selectedCalMonth = targetDate.slice(0, 7);
+      persistState();
+      renderSubViewContent();
+      toast(`${staff.name} — অনুপস্থিত দিন ক্যালেন্ডারে লাল রঙ হয়েছে`);
+    }
+
+    function openAddStaffModal() {
+      openModalSheet('নতুন স্টাফ যোগ করুন', `
+        <form onsubmit="submitNewStaffModal(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-[#766a70] mb-1">স্টাফের নাম *</label>
+            <div class="flex gap-2">
+              <input type="text" id="stNameIn" required placeholder="যেমন: মো. রাকিবুল ইসলাম" class="w-full px-3 py-2 rounded-xl border border-[#e2d5d9] text-sm" />
+              <button type="button" onclick="chooseContactAutoFill(({name,phone})=>{ if(name) document.getElementById('stNameIn').value=name; if(phone) document.getElementById('stPhoneIn').value=phone; })" class="px-3 py-2 rounded-xl bg-[#fce6eb] text-[#a93750] text-xs font-bold shrink-0 cursor-pointer">📇 কন্টাক্ট</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-bold text-[#766a70] mb-1">পদবি</label>
+              <input type="text" id="stRoleIn" placeholder="সেলস / ডেলিভারি" class="w-full px-3 py-2 rounded-xl border border-[#e2d5d9] text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-[#766a70] mb-1">মোবাইল নাম্বার</label>
+              <input type="tel" id="stPhoneIn" placeholder="01711-000000" class="w-full px-3 py-2 rounded-xl border border-[#e2d5d9] text-sm" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#766a70] mb-1">মাসিক বেতন (৳) *</label>
+            <input type="number" id="stSalIn" min="0" step="any" required value="12000" class="w-full px-3 py-2 rounded-xl border border-[#e2d5d9] text-sm" />
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-[#d8647c] text-white font-bold text-sm cursor-pointer">স্টাফ সংরক্ষণ করুন</button>
+        </form>
+      `);
+    }
+
+    function submitNewStaffModal(e) {
+      e.preventDefault();
+      const name = document.getElementById('stNameIn').value.trim();
+      const role = document.getElementById('stRoleIn').value.trim() || 'স্টাফ';
+      const phone = document.getElementById('stPhoneIn').value.trim();
+      const monthlySalary = Number(document.getElementById('stSalIn').value || 0);
+      if (!name) return;
+
+      const newSt = { id: 'st_' + Date.now(), name, role, phone, monthlySalary };
+      appState.staffList.push(newSt);
+      selectedStaffId = newSt.id;
+      persistState();
+      closeModalSheet();
+      if (currentSubView === 'staffAdvance') renderSubViewContent();
+      toast('নতুন স্টাফ যুক্ত হয়েছে');
+    }
+
+    function openAddAdvanceModal(staffId) {
+      const staff = appState.staffList.find(s => s.id === staffId);
+      if (!staff) return;
+      openModalSheet(`${staff.name} — অ্যাডভান্স প্রদান`, `
+        <form onsubmit="submitAdvanceModal(event, '${staff.id}')" class="space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-[#766a70] mb-1">অ্যাডভান্স টাকার পরিমাণ (৳) *</label>
+            <input type="number" id="advAmtIn" min="1" step="any" required class="w-full px-3 py-2 rounded-xl border border-[#e2d5d9] text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#766a70] mb-1">তারিখ ও সময় *</label>
+            <input type="datetime-local" id="advDateIn" required value="${nowInputVal()}" class="w-full px-3 py-2 rounded-xl border border-[#e2d5d9] text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#766a70] mb-1">নোট (ঐচ্ছিক)</label>
+            <input type="text" id="advNoteIn" placeholder="বেতন অ্যাডভান্স" class="w-full px-3 py-2 rounded-xl border border-[#e2d5d9] text-sm" />
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-[#d8647c] text-white font-bold text-sm cursor-pointer">অ্যাডভান্স সেভ করুন</button>
+        </form>
+      `);
+    }
+
+    function submitAdvanceModal(e, staffId) {
+      e.preventDefault();
+      const staff = appState.staffList.find(s => s.id === staffId);
+      const amount = Number(document.getElementById('advAmtIn').value || 0);
+      const date = document.getElementById('advDateIn').value || nowInputVal();
+      const note = document.getElementById('advNoteIn').value.trim() || 'বেতন অ্যাডভান্স';
+      if (!staff || amount <= 0) return;
+
+      appState.salaryAdvances = appState.salaryAdvances || [];
+      appState.salaryAdvances.unshift({
+        id: 'adv_' + Date.now(),
+        staffId: staff.id,
+        staffName: staff.name,
+        amount,
+        date,
+        note
+      });
+      persistState();
+      closeModalSheet();
+      renderSubViewContent();
+      toast(`${staff.name}-কে ${fmtTk(amount)} অ্যাডভান্স দেওয়া হয়েছে`);
+    }
+
+    // Purchase, Notes & Secondary Reports
+    function buildPurchaseSubView() {
+      const opts = appState.products.map(p =>
+        `<option value="${p.id}">${esc(p.name)} (বর্তমান স্টক: ${toBn(p.stock)})</option>`
+      ).join('');
+      return `
+        <form onsubmit="submitPurchaseForm(event)" class="bg-white rounded-2xl border border-[#eae0e3] p-3.5 space-y-3 shadow-sm">
+          <div>
+            <label class="block text-xs font-bold text-[#766a70] mb-1">পণ্য নির্বাচন করুন</label>
+            <select id="purProdSel" class="w-full px-3 py-2 rounded-xl border border-[#e2d5d9] text-sm">${opts}</select>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-bold text-[#766a70] mb-1">ক্রয় পরিমাণ</label>
+              <input type="number" id="purQtyIn" min="1" step="any" value="10" required class="w-full px-3 py-2 rounded-xl border border-[#e2d5d9] text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-[#766a70] mb-1">নতুন ক্রয় মূল্য (৳)</label>
+              <input type="number" id="purBuyIn" min="0" step="any" placeholder="ঐচ্ছিক" class="w-full px-3 py-2 rounded-xl border border-[#e2d5d9] text-sm" />
+            </div>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-[#d8647c] text-white font-bold text-sm cursor-pointer">স্টক যুক্ত করুন</button>
+        </form>
+      `;
+    }
+
+    function submitPurchaseForm(e) {
+      e.preventDefault();
+      const prod = appState.products.find(p => p.id === document.getElementById('purProdSel').value);
+      const qty = Number(document.getElementById('purQtyIn').value || 0);
+      const buyVal = document.getElementById('purBuyIn').value;
+      if (!prod || qty <= 0) return;
+
+      prod.stock = Number(prod.stock || 0) + qty;
+      if (buyVal !== '' && Number(buyVal) >= 0) prod.buyPrice = Number(buyVal);
+
+      persistState();
+      renderSubViewContent();
+      toast(`${prod.name}-এর স্টক ${toBn(qty)} বৃদ্ধি পেয়েছে`);
+    }
+
+    function buildNotesSubView() {
+      const items = appState.notes.map((n, idx) => `
+        <div class="bg-white rounded-2xl border border-[#eae0e3] p-3 flex items-start justify-between gap-2 text-xs shadow-sm">
+          <div>
+            <div class="font-semibold text-[#231d20]">${esc(n.text)}</div>
+            <div class="text-[10.5px] text-[#766a70] mt-0.5">${esc(fmtDateTimeBn(n.date))}</div>
+          </div>
+          <button type="button" onclick="deleteNoteItem(${idx})" class="text-[#c83747] font-bold cursor-pointer">✕</button>
+        </div>
+      `).join('');
+
+      return `
+        <form onsubmit="submitNoteForm(event)" class="bg-white rounded-2xl border border-[#eae0e3] p-3 flex gap-2 mb-3 shadow-sm">
+          <input type="text" id="noteIn" required placeholder="নতুন নোট লিখুন..." class="w-full px-3 py-2 rounded-xl border border-[#e2d5d9] text-sm" />
+          <button type="submit" class="px-4 py-2 rounded-xl bg-[#d8647c] text-white text-xs font-bold shrink-0 cursor-pointer">যুক্ত</button>
+        </form>
+        <div class="space-y-2">${items || `<div class="bg-white p-6 rounded-2xl text-center text-xs text-[#766a70]">কোনো নোট নেই</div>`}</div>
+      `;
+    }
+
+    function submitNoteForm(e) {
+      e.preventDefault();
+      const text = document.getElementById('noteIn').value.trim();
+      if (!text) return;
+      appState.notes.unshift({ id: 'n_' + Date.now(), text, date: nowInputVal() });
+      persistState();
+      renderSubViewContent();
+    }
+
+    function deleteNoteItem(idx) {
+      appState.notes.splice(idx, 1);
+      persistState();
+      renderSubViewContent();
+    }
+
+    function buildExtraSubView(mod) {
+      if (mod === 'reminderMsg') {
+        const dueCusts = appState.customers.filter(c => Number(c.balance || 0) > 0);
+        return `
+          <div class="space-y-2.5">
+            ${dueCusts.map(c => `
+              <div class="bg-white rounded-2xl border border-[#eae0e3] p-3.5 flex items-center justify-between gap-2 shadow-sm">
+                <div>
+                  <div class="font-bold text-sm text-[#231d20]">${esc(c.name)}</div>
+                  <div class="text-xs text-[#766a70]">বাকি: <strong class="text-[#c83747]">${fmtTk(c.balance)}</strong> • 📞 ${esc(c.phone || '')}</div>
+                </div>
+                <button type="button" onclick="copyTextMsg('${esc(c.name)}', ${Number(c.balance || 0)})" class="px-3 py-1.5 rounded-xl bg-[#fce6eb] text-[#a93750] text-xs font-bold cursor-pointer">কপি তাগাদা</button>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      if (mod === 'brand' || mod === 'category' || mod === 'stockUnit') {
+        const key = mod === 'brand' ? 'brand' : (mod === 'category' ? 'category' : 'unit');
+        const vals = [...new Set(appState.products.map(p => p[key]).filter(Boolean))];
+        return `
+          <div class="bg-white rounded-2xl border border-[#eae0e3] p-4 flex flex-wrap gap-2 shadow-sm">
+            ${vals.map(v => `<span class="px-3 py-1.5 rounded-full bg-[#fce6eb] text-[#a93750] text-xs font-bold">${esc(v)}</span>`).join('')}
+          </div>
+        `;
+      }
+
+      if (mod === 'printer') {
+        return `
+          <div class="bg-white rounded-2xl border border-[#eae0e3] p-4 space-y-3 text-xs text-[#766a70] shadow-sm">
+            <p>থার্মাল প্রিন্টার (৫৮mm / ৮০mm) এবং বিল/রিপোর্ট প্রিন্ট প্রস্তুত।</p>
+            <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-[#d8647c] text-white font-bold text-xs cursor-pointer">🖨️ প্রিন্ট ভিউ ওপেন করুন</button>
+          </div>
+        `;
+      }
+
+      const deliveredCnt = appState.orders.filter(o => o.status === 'delivered').length;
+      const totalSalesVal = appState.sales.reduce((a, s) => a + Number(s.subtotal || 0), 0);
+      return `
+        <div class="grid grid-cols-2 gap-2.5 text-xs">
+          <div class="bg-white rounded-2xl border border-[#eae0e3] p-3.5 shadow-sm">
+            <div class="text-[#766a70]">মোট পণ্য</div>
+            <div class="text-base font-bold text-[#231d20] mt-1">${toBn(appState.products.length)}টি</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-[#eae0e3] p-3.5 shadow-sm">
+            <div class="text-[#158055]">ডেলিভারি সফল অর্ডার</div>
+            <div class="text-base font-bold text-[#158055] mt-1">${toBn(deliveredCnt)}টি</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-[#eae0e3] p-3.5 shadow-sm col-span-2">
+            <div class="text-[#766a70]">মোট বিক্রয় স্টেটমেন্ট</div>
+            <div class="text-base font-bold text-[#c83747] mt-1">${fmtTk(totalSalesVal)}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function copyTextMsg(name, due) {
+      const txt = `আসসালামু আলাইকুম ${name}, Dragon Enterprise থেকে আপনার বকেয়া ${fmtTk(due)} পরিশোধের অনুরোধ রইল।`;
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      toast('তাগাদা মেসেজ কপি করা হয়েছে');
+    }
+
+    function openQuickEntryModal() {
+      openModalSheet('দ্রুত এন্ট্রি অপশন', `
+        <div class="space-y-2">
+          <button type="button" onclick="closeModalSheet();openAddCustomerModal()" class="w-full py-2.5 rounded-xl bg-[#d8647c] text-white text-sm font-bold cursor-pointer">+ নতুন কাস্টমার যুক্ত করুন</button>
+          <button type="button" onclick="closeModalSheet();openProductModal(null)" class="w-full py-2.5 rounded-xl bg-[#fce6eb] text-[#a93750] text-sm font-bold cursor-pointer">+ নতুন পণ্য ও বিবরণ যুক্ত করুন</button>
+          <button type="button" onclick="closeModalSheet();openNewOrderModal()" class="w-full py-2.5 rounded-xl bg-[#e6f7ef] text-[#158055] text-sm font-bold cursor-pointer">+ নতুন অর্ডার যুক্ত করুন</button>
+          <button type="button" onclick="closeModalSheet();openCollectModal('')" class="w-full py-2.5 rounded-xl bg-[#f1ecee] text-[#231d20] text-sm font-bold cursor-pointer">+ বাকি জমা গ্রহণ করুন</button>
+        </div>
+      `);
+    }
+
+    function openMenuModal() {
+      openModalSheet('Dragon Enterprise মেনু', `
+        <div class="space-y-2">
+          <button type="button" onclick="closeModalSheet();openSubView('newSale')" class="w-full py-2.5 px-3 rounded-xl bg-[#fff5f7] text-left text-sm font-bold text-[#231d20] cursor-pointer">🧾 নতুন বিক্রয় ও বিলিং</button>
+          <button type="button" onclick="closeModalSheet();openSubView('staffAdvance')" class="w-full py-2.5 px-3 rounded-xl bg-[#fff5f7] text-left text-sm font-bold text-[#231d20] cursor-pointer">📅 স্টাফ ও অ্যাডভান্স (সবুজ/লাল ক্যালেন্ডার)</button>
+          <button type="button" onclick="closeModalSheet();openSubView('customers')" class="w-full py-2.5 px-3 rounded-xl bg-[#fff5f7] text-left text-sm font-bold text-[#231d20] cursor-pointer">👥 কাস্টমার ও বাকির লেনদেন</button>
+          <button type="button" onclick="closeModalSheet();openSubView('orders')" class="w-full py-2.5 px-3 rounded-xl bg-[#fff5f7] text-left text-sm font-bold text-[#231d20] cursor-pointer">📋 অর্ডার তালিকা</button>
+          <button type="button" onclick="closeModalSheet();openSubView('delivered')" class="w-full py-2.5 px-3 rounded-xl bg-[#fff5f7] text-left text-sm font-bold text-[#231d20] cursor-pointer">✅ ডেলিভারি সফল তালিকা</button>
+          <button type="button" onclick="closeModalSheet();openSubView('monthlyOrder')" class="w-full py-2.5 px-3 rounded-xl bg-[#fff5f7] text-left text-sm font-bold text-[#231d20] cursor-pointer">📊 মাসিক অর্ডার রিপোর্ট</button>
+          <button type="button" onclick="closeModalSheet();openSubView('collection')" class="w-full py-2.5 px-3 rounded-xl bg-[#fff5f7] text-left text-sm font-bold text-[#231d20] cursor-pointer">🤝 বাকি আদায় বিস্তারিত রিপোর্ট</button>
+          <button type="button" onclick="openGmailAccountModal()" class="w-full py-2.5 px-3 rounded-xl bg-[#e6f7ef] text-left text-sm font-bold text-[#158055] cursor-pointer">✉️ জিমেইল লগইন ও ক্লাউড সিংক</button>
+          <button type="button" onclick="resetAllData()" class="w-full py-2.5 px-3 rounded-xl bg-[#fce6eb] text-left text-sm font-bold text-[#c83747] cursor-pointer">🔄 সব ডেটা রিসেট করুন</button>
+        </div>
+      `);
+    }
+
+    function openNotificationsModal() {
+      const pending = appState.orders.filter(o => o.status !== 'delivered').length;
+      const delivered = appState.orders.filter(o => o.status === 'delivered').length;
+      const absTotal = (appState.absentRecords || []).length;
+      openModalSheet('নোটিফিকেশন ও স্ট্যাটাস', `
+        <div class="space-y-2 text-xs">
+          <div class="p-3 rounded-xl bg-[#fff5f7] border border-[#f0dbe0]">পেন্ডিং অর্ডার: <strong>${toBn(pending)}টি</strong></div>
+          <div class="p-3 rounded-xl bg-[#e6f7ef] border border-[#bce4dd]">ডেলিভারি সফল ও মাসিক রিপোর্টে গণনাকৃত অর্ডার: <strong>${toBn(delivered)}টি</strong></div>
+          <div class="p-3 rounded-xl bg-[#fce6eb] border border-[#f2c2cc]">মোট অনুপস্থিত রেকর্ড: <strong>${toBn(absTotal)}টি</strong></div>
+        </div>
+      `);
+    }
+
+    setupBottomBarIcons();
+    syncGmailGateVisibility();
+    renderSummaryStrip();
+    renderIconGrid();
+    renderCustomerRows();
+  </script>
+</body>
+</html>
